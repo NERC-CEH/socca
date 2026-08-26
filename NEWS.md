@@ -1,3 +1,36 @@
+# socca 0.3.0
+
+* Migrated the stabilised carbon-stock/change estimation functions from
+  `soccatoa_stats` into the package: `estimate_carbon_stock()`,
+  `estimate_baseline_carbon_stock()`, `estimate_carbon_stock_change()`,
+  `get_priors()`/`get_priors_dSu()`, and the `socca_fit` result object
+  (`print()`/`summary()`/`plot()`, with lazy `type =
+  "trace"/"posterior"/"trajectory"/"depth"` plotting). Log-likelihoods are
+  now built via factory closures (`make_loglik()`/`make_loglik_dSu()`) that
+  capture their data explicitly, replacing the old reliance on
+  `.GlobalEnv`. MCMC caching is controlled by a single `cache_file`
+  parameter (replacing `save_file`/`reread`/`label`).
+* `dt_core` gains an optional `survey_id` column, identifying a single
+  sampling occasion independently of `year` - needed when a site has more
+  than one survey in the same year (e.g. a repeatability comparison between
+  two methods). If absent, it's derived as `as.character(year)`, so
+  existing single-survey-per-year data is unaffected. `dt_methods` is now
+  keyed by `survey_id` rather than `year`.
+* `estimate_carbon_stock_change()` gains a `use_years` parameter, decoupling
+  which years' data inform the fit from which two years (`t1`/`t2`) to
+  report the change between. By default, every survey year within
+  `dt_landuse`'s coverage is used (others are excluded with a `message()`);
+  `t1`/`t2` no longer need to be exact survey years, since `S` is always
+  read off the fitted trajectory.
+* In the change model, `beta` (and the underlying stock trajectory) stays
+  indexed by year and shared across any surveys that fall in the same year;
+  `gamma` (systematic measurement bias) is now indexed by `survey_id`, so
+  independent surveys of the same year get independent biases that can
+  partially cancel in the inferred stock change. `get_priors()`,
+  `make_loglik()`, and `estimate_carbon_stock()` are unaffected by this -
+  they continue to estimate stock from a single survey at a single point in
+  time.
+
 # socca 0.2.0
 
 * **Breaking**: a `socca` object now represents a single site, not a

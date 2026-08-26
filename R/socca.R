@@ -14,8 +14,12 @@
 #'   units (kg C/m^3, m) - unit conversion is an ingestion-time concern, not
 #'   handled here.
 #' @param dt_core One row per core: `core_id`, `year` (the year this core was
-#'   sampled), `land_use`, `land_use_sub`, `u` (canonical land-use code - one
-#'   of "woods"/"crops"/"grass"/"rough", stored as a factor), `loc_id`.
+#'   sampled), `survey_id` (identifies the sampling occasion - optional; if
+#'   absent, derived as `as.character(year)`, the right default unless a
+#'   site has more than one survey in the same year, e.g. a repeatability
+#'   comparison between two methods), `land_use`, `land_use_sub`, `u`
+#'   (canonical land-use code - one of "woods"/"crops"/"grass"/"rough",
+#'   stored as a factor), `loc_id`.
 #' @param dt_site Exactly one row, describing the site this object
 #'   represents: `site_id`, `site` (name), `study` (the dataset/study this
 #'   site's data comes from - distinct from a survey occasion), `region`,
@@ -28,8 +32,10 @@
 #'   to index equilibrium-stock parameters, not the same thing as `u`
 #'   itself). `NULL` if not yet recorded.
 #' @param dt_methods Optional. Field/lab methodology behind one survey (one
-#'   sampling round at this site), keyed by `year`. Expected to be sparse or
-#'   entirely absent for most existing data. `NULL` if not recorded.
+#'   sampling round at this site), keyed by `survey_id` - not `year`, since
+#'   two surveys sharing a year (e.g. a repeatability comparison) need their
+#'   own methodology rows. Expected to be sparse or entirely absent for most
+#'   existing data. `NULL` if not recorded.
 #'
 #' @return A `socca` object: a list of the tables with class `socca`.
 #' @seealso [socca()] for the user-facing constructor.
@@ -48,6 +54,9 @@ new_socca <- function(
 
   dt_core <- data.table::copy(dt_core)
   dt_core[, u := to_u_factor(u, "dt_core")]
+  if (!("survey_id" %in% names(dt_core))) {
+    dt_core[, survey_id := as.character(year)]
+  }
 
   dt_landuse <- build_dt_landuse(dt_landuse)
 

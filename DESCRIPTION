@@ -1,6 +1,6 @@
 Package: socca
 Title: Soil Organic Carbon Change Analysis
-Version: 0.2.0
+Version: 0.3.0
 Authors@R:
     person("Peter", "Levy", email = "plevy@ceh.ac.uk",
            role = c("aut", "cre", "cph"),
@@ -16,8 +16,12 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
 Imports:
-    data.table
+    BayesianTools,
+    data.table,
+    ggplot2,
+    latex2exp
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 URL: https://nerc-ceh.github.io/socca/
+LazyData: true

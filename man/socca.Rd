@@ -27,8 +27,12 @@ handled here.}
 \item{...}{Passed on to methods.}
 
 \item{dt_core}{One row per core: \code{core_id}, \code{year} (the year this core was
-sampled), \code{land_use}, \code{land_use_sub}, \code{u} (canonical land-use code - one
-of "woods"/"crops"/"grass"/"rough", stored as a factor), \code{loc_id}.}
+sampled), \code{survey_id} (identifies the sampling occasion - optional; if
+absent, derived as \code{as.character(year)}, the right default unless a
+site has more than one survey in the same year, e.g. a repeatability
+comparison between two methods), \code{land_use}, \code{land_use_sub}, \code{u}
+(canonical land-use code - one of "woods"/"crops"/"grass"/"rough",
+stored as a factor), \code{loc_id}.}
 
 \item{dt_site}{Exactly one row, describing the site this object
 represents: \code{site_id}, \code{site} (name), \code{study} (the dataset/study this
@@ -44,8 +48,10 @@ to index equilibrium-stock parameters, not the same thing as \code{u}
 itself). \code{NULL} if not yet recorded.}
 
 \item{dt_methods}{Optional. Field/lab methodology behind one survey (one
-sampling round at this site), keyed by \code{year}. Expected to be sparse or
-entirely absent for most existing data. \code{NULL} if not recorded.}
+sampling round at this site), keyed by \code{survey_id} - not \code{year}, since
+two surveys sharing a year (e.g. a repeatability comparison) need their
+own methodology rows. Expected to be sparse or entirely absent for most
+existing data. \code{NULL} if not recorded.}
 }
 \value{
 A \code{socca} object.

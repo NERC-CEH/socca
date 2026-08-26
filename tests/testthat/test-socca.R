@@ -148,7 +148,7 @@ test_that("a sparse dt_methods row (mostly NA) is accepted without complaint", {
   dt_core <- data.table::data.table(core_id = "c1", year = 2020, u = "grass")
   dt_site <- data.table::data.table(site_id = "s1", site = "S", study = "st")
   dt_methods <- data.table::data.table(
-    year = 2020,
+    survey_id = "2020",
     corer_type = "gouge auger",
     sigma_estimate = NA_real_
   )

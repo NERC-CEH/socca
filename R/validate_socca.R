@@ -11,7 +11,7 @@ u_levels <- c("woods", "crops", "grass", "rough")
   dt_core = c("core_id", "year", "u"),
   dt_site = c("site_id", "site", "study"),
   dt_landuse = c("year", "u"),
-  dt_methods = c("year")
+  dt_methods = c("survey_id")
 )
 
 check_required_cols <- function(dt, table_name) {
@@ -150,6 +150,30 @@ validate_socca <- function(dt_obs, dt_core, dt_site, dt_landuse, dt_methods) {
 
   # --- referential integrity (stop) ---
   check_fk(dt_obs, "core_id", "dt_obs", dt_core, "core_id", "dt_core")
+  if (!is.null(dt_methods)) {
+    check_fk(
+      dt_methods,
+      "survey_id",
+      "dt_methods",
+      dt_core,
+      "survey_id",
+      "dt_core"
+    )
+  }
+
+  # --- structural: survey_id maps to exactly one year ---
+  n_years_by_survey <- dt_core[,
+    list(n_year = data.table::uniqueN(year)),
+    by = survey_id
+  ]
+  bad_survey <- n_years_by_survey[n_years_by_survey$n_year > 1, ]$survey_id
+  if (length(bad_survey) > 0) {
+    stop(
+      "survey_id value(s) span more than one year, which shouldn't happen: ",
+      paste(bad_survey, collapse = ", "),
+      call. = FALSE
+    )
+  }
 
   # --- completeness (warn) ---
   if (is.null(dt_landuse)) {
@@ -175,12 +199,12 @@ validate_socca <- function(dt_obs, dt_core, dt_site, dt_landuse, dt_methods) {
       call. = FALSE
     )
   } else {
-    missing_years <- setdiff(dt_core$year, dt_methods$year)
-    if (length(missing_years) > 0) {
+    missing_survey <- setdiff(dt_core$survey_id, dt_methods$survey_id)
+    if (length(missing_survey) > 0) {
       warning(
-        length(missing_years),
-        " survey year(s) in `dt_core` have no `dt_methods` entries: ",
-        paste(sort(missing_years), collapse = ", "),
+        length(missing_survey),
+        " survey(s) in `dt_core` have no `dt_methods` entries: ",
+        paste(sort(missing_survey), collapse = ", "),
         call. = FALSE
       )
     }
