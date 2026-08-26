@@ -1,0 +1,23 @@
+Package: socca
+Title: Soil Organic Carbon Change Analysis
+Version: 0.1.0
+Authors@R:
+    person("Peter", "Levy", email = "plevy@ceh.ac.uk",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "https://orcid.org/0000-0002-8505-1901"))
+Description: Defines a data structure for soil organic carbon stock
+    observations and their metadata, and functions for estimating carbon
+    stock and stock change under land-use change using a Bayesian
+    exponential-approach-to-equilibrium model.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Depends:
+    R (>= 4.1.0)
+Imports:
+    data.table
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://nerc-ceh.github.io/socca/
