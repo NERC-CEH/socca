@@ -5,7 +5,7 @@
 \alias{socca-package}
 \title{socca: Soil Organic Carbon Change Analysis}
 \description{
-Defines a data structure for soil organic carbon stock observations and their metadata, and functions for estimating carbon stock and stock change under land-use change using a Bayesian exponential-approach-to-equilibrium model.
+Defines a data structure for one site's soil organic carbon stock observations and metadata, and functions for estimating carbon stock and stock change under land-use change using a Bayesian exponential-approach-to-equilibrium model.
 }
 \seealso{
 Useful links:

@@ -1,4 +1,11 @@
-test_that("new_socca() builds from real dt_soilc data, warning but not stopping with dt_methods absent", {
+eb_landuse <- function() {
+  data.table::data.table(
+    year = c(2000, 2009, 2010, 2020),
+    u = c("grass", "grass", "crops", "crops")
+  )
+}
+
+test_that("new_socca() builds Easter Bush from real dt_soilc data, warning but not stopping with dt_methods absent", {
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
   col_lengths <- vapply(dt_soilc, length, integer(1))
   expect_true(
@@ -9,22 +16,42 @@ test_that("new_socca() builds from real dt_soilc data, warning but not stopping 
     )
   )
 
-  parts <- split_dt_soilc(dt_soilc)
+  parts <- split_dt_soilc_one_site(dt_soilc, "EB")
 
   warnings <- testthat::capture_warnings(
-    soc <- socca(parts$dt_obs, parts$dt_core, parts$dt_site)
+    soc <- socca(
+      parts$dt_obs,
+      parts$dt_core,
+      parts$dt_site,
+      dt_landuse = eb_landuse()
+    )
   )
-  expect_true(any(grepl("dt_landuse", warnings)))
   expect_true(any(grepl("dt_methods", warnings)))
   expect_s3_class(soc, "socca")
-  expect_equal(nrow(soc$dt_obs), nrow(dt_soilc))
-  expect_equal(nrow(soc$dt_core), data.table::uniqueN(dt_soilc$core_id))
-  expect_equal(nrow(soc$dt_site), data.table::uniqueN(dt_soilc$site_id))
+  expect_equal(nrow(soc$dt_obs), nrow(parts$dt_obs))
+  expect_equal(nrow(soc$dt_core), data.table::uniqueN(parts$dt_obs$core_id))
+  expect_equal(nrow(soc$dt_site), 1)
+  expect_true(is.factor(soc$dt_core$u))
+  expect_equal(nrow(soc$dt_landuse), 21)
+  expect_true(all(c("year", "u", "i_u") %in% names(soc$dt_landuse)))
+})
+
+test_that("splitting and constructing works across a sample of real sites", {
+  dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
+  set.seed(1)
+  sample_ids <- sample(unique(dt_soilc$site_id), 10)
+
+  for (sid in sample_ids) {
+    parts <- split_dt_soilc_one_site(dt_soilc, sid)
+    soc <- suppressWarnings(socca(parts$dt_obs, parts$dt_core, parts$dt_site))
+    expect_s3_class(soc, "socca")
+    expect_equal(nrow(soc$dt_site), 1)
+  }
 })
 
 test_that("a broken core_id reference stops construction with a clear error", {
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
-  parts <- split_dt_soilc(dt_soilc)
+  parts <- split_dt_soilc_one_site(dt_soilc, "EB")
   dt_obs_bad <- data.table::copy(parts$dt_obs)
   data.table::set(dt_obs_bad, 1L, "core_id", "not_a_real_core_id")
 
@@ -34,7 +61,28 @@ test_that("a broken core_id reference stops construction with a clear error", {
   )
 })
 
-test_that("a broken site_id reference stops construction", {
+test_that("dt_site with more than one row stops construction", {
+  dt_obs <- data.table::data.table(
+    core_id = "c1",
+    z = 0.1,
+    d = 0.1,
+    rho_c = 30,
+    f_obs = 0.025
+  )
+  dt_core <- data.table::data.table(core_id = "c1", year = 2020, u = "grass")
+  dt_site <- data.table::data.table(
+    site_id = c("s1", "s2"),
+    site = c("S1", "S2"),
+    study = c("st", "st")
+  )
+
+  expect_error(
+    suppressWarnings(socca(dt_obs, dt_core, dt_site)),
+    "exactly one row"
+  )
+})
+
+test_that("a u value outside the canonical levels stops construction, in dt_core and dt_landuse", {
   dt_obs <- data.table::data.table(
     core_id = "c1",
     z = 0.1,
@@ -44,16 +92,49 @@ test_that("a broken site_id reference stops construction", {
   )
   dt_core_bad <- data.table::data.table(
     core_id = "c1",
-    site_id = "missing_site",
     year = 2020,
-    u = "grass"
+    u = "urban"
   )
+  dt_core_ok <- data.table::data.table(core_id = "c1", year = 2020, u = "grass")
   dt_site <- data.table::data.table(site_id = "s1", site = "S", study = "st")
+  dt_landuse_bad <- data.table::data.table(year = 2020, u = "urban")
 
   expect_error(
     suppressWarnings(socca(dt_obs, dt_core_bad, dt_site)),
-    "dt_core\\$site_id"
+    "dt_core\\$u"
   )
+  expect_error(
+    suppressWarnings(socca(
+      dt_obs,
+      dt_core_ok,
+      dt_site,
+      dt_landuse = dt_landuse_bad
+    )),
+    "dt_landuse\\$u"
+  )
+})
+
+test_that("dt_landuse assigns i_u by chronological order of first appearance", {
+  dt_obs <- data.table::data.table(
+    core_id = "c1",
+    z = 0.1,
+    d = 0.1,
+    rho_c = 30,
+    f_obs = 0.025
+  )
+  dt_core <- data.table::data.table(core_id = "c1", year = 2011, u = "crops")
+  dt_site <- data.table::data.table(
+    site_id = "EB",
+    site = "Easter Bush",
+    study = "EB"
+  )
+
+  soc <- suppressWarnings(
+    socca(dt_obs, dt_core, dt_site, dt_landuse = eb_landuse())
+  )
+  expect_equal(soc$dt_landuse$year, 2000:2020)
+  expect_equal(unique(soc$dt_landuse[soc$dt_landuse$year < 2010, ]$i_u), 1L)
+  expect_equal(unique(soc$dt_landuse[soc$dt_landuse$year >= 2010, ]$i_u), 2L)
 })
 
 test_that("a sparse dt_methods row (mostly NA) is accepted without complaint", {
@@ -64,15 +145,9 @@ test_that("a sparse dt_methods row (mostly NA) is accepted without complaint", {
     rho_c = 30,
     f_obs = 0.025
   )
-  dt_core <- data.table::data.table(
-    core_id = "c1",
-    site_id = "s1",
-    year = 2020,
-    u = "grass"
-  )
+  dt_core <- data.table::data.table(core_id = "c1", year = 2020, u = "grass")
   dt_site <- data.table::data.table(site_id = "s1", site = "S", study = "st")
   dt_methods <- data.table::data.table(
-    site_id = "s1",
     year = 2020,
     corer_type = "gouge auger",
     sigma_estimate = NA_real_
@@ -83,38 +158,6 @@ test_that("a sparse dt_methods row (mostly NA) is accepted without complaint", {
   )
 })
 
-test_that("dt_landuse holds a site's land-use timeline independent of dt_core", {
-  dt_obs <- data.table::data.table(
-    core_id = "c1",
-    z = 0.1,
-    d = 0.1,
-    rho_c = 30,
-    f_obs = 0.025
-  )
-  dt_core <- data.table::data.table(
-    core_id = "c1",
-    site_id = "EB",
-    year = 2011,
-    u = "crops"
-  )
-  dt_site <- data.table::data.table(
-    site_id = "EB",
-    site = "Easter Bush",
-    study = "EB"
-  )
-  dt_landuse <- data.table::data.table(
-    site_id = "EB",
-    year = c(2000, 2009, 2010, 2020),
-    name_u = c("grass", "grass", "crops", "crops")
-  )
-
-  soc <- suppressWarnings(
-    socca(dt_obs, dt_core, dt_site, dt_landuse = dt_landuse)
-  )
-  expect_equal(soc$dt_landuse$year, dt_landuse$year)
-  expect_equal(soc$dt_landuse$name_u, dt_landuse$name_u)
-})
-
 test_that("print() and summary() run without error and produce output", {
   dt_obs <- data.table::data.table(
     core_id = "c1",
@@ -123,15 +166,25 @@ test_that("print() and summary() run without error and produce output", {
     rho_c = 30,
     f_obs = 0.025
   )
-  dt_core <- data.table::data.table(
-    core_id = "c1",
-    site_id = "s1",
-    year = 2020,
-    u = "grass"
-  )
+  dt_core <- data.table::data.table(core_id = "c1", year = 2020, u = "grass")
   dt_site <- data.table::data.table(site_id = "s1", site = "S", study = "st")
   soc <- suppressWarnings(socca(dt_obs, dt_core, dt_site))
 
   expect_output(print(soc), "<socca> object")
   expect_output(summary(soc), "Summary of <socca> object")
+})
+
+test_that("constructing does not mutate the caller's original tables", {
+  dt_obs <- data.table::data.table(
+    core_id = "c1",
+    z = 0.1,
+    d = 0.1,
+    rho_c = 30,
+    f_obs = 0.025
+  )
+  dt_core <- data.table::data.table(core_id = "c1", year = 2020, u = "grass")
+  dt_site <- data.table::data.table(site_id = "s1", site = "S", study = "st")
+
+  suppressWarnings(socca(dt_obs, dt_core, dt_site, dt_landuse = eb_landuse()))
+  expect_true(is.character(dt_core$u))
 })

@@ -15,31 +15,36 @@ plus any derived interval/cumulative stock columns. Always in canonical
 units (kg C/m^3, m) - unit conversion is an ingestion-time concern, not
 handled here.}
 
-\item{dt_core}{One row per core: \code{core_id}, \code{site_id}, \code{year} (the year
-this core was sampled), \code{land_use}, \code{land_use_sub}, \code{u} (canonical
-4-category land-use code), \code{loc_id}.}
+\item{dt_core}{One row per core: \code{core_id}, \code{year} (the year this core was
+sampled), \code{land_use}, \code{land_use_sub}, \code{u} (canonical land-use code - one
+of "woods"/"crops"/"grass"/"rough", stored as a factor), \code{loc_id}.}
 
-\item{dt_site}{One row per site: \code{site_id}, \code{site} (name), \code{study} (the
-dataset/study this site's data comes from - distinct from a survey
-occasion), \code{region}, \code{lon}, \code{lat}.}
+\item{dt_site}{Exactly one row, describing the site this object
+represents: \code{site_id}, \code{site} (name), \code{study} (the dataset/study this
+site's data comes from - distinct from a survey occasion), \code{region},
+\code{lon}, \code{lat}.}
 
-\item{dt_landuse}{Optional. A site's land-use \emph{timeline}, independent of
-which years happen to have soil samples: \code{site_id}, \code{year} (a land-use
-change year), \code{name_u}. \code{NULL} if not yet recorded.}
+\item{dt_landuse}{Optional. The site's land-use \emph{timeline}, as the sparse
+change-point history you'd naturally record ("land use changed to X in
+year Y"): \code{year}, \code{u}. Padded internally to a complete annual sequence
+(via \code{\link[=pad_data]{pad_data()}}) before storage, with a chronological \code{i_u} added
+(order of first appearance of each \code{u} value at this site - used only
+to index equilibrium-stock parameters, not the same thing as \code{u}
+itself). \code{NULL} if not yet recorded.}
 
 \item{dt_methods}{Optional. Field/lab methodology behind one survey (one
-sampling round at one site), keyed by \code{site_id} + \code{year}. Expected to be
-sparse or entirely absent for most existing data. \code{NULL} if not
-recorded.}
+sampling round at this site), keyed by \code{year}. Expected to be sparse or
+entirely absent for most existing data. \code{NULL} if not recorded.}
 }
 \value{
-A \code{socca} object: a list of the five tables with class \code{socca}.
+A \code{socca} object: a list of the tables with class \code{socca}.
 }
 \description{
-Internal constructor for \code{socca} objects. Performs no coercion - all five
-arguments must already be \code{data.table}s (or \code{NULL}, for the two optional
-ones) - and runs the full structural and referential-integrity validation
-in \code{\link[=validate_socca]{validate_socca()}}. Most users should call \code{\link[=socca]{socca()}} instead.
+Internal constructor for \code{socca} objects, representing \strong{a single site's}
+soil organic carbon stock observations and metadata. Performs no coercion
+beyond what defines the object itself (the canonical \code{u} land-use factor,
+and padding \code{dt_landuse} to annual resolution - see below) - most users
+should call \code{\link[=socca]{socca()}} instead.
 }
 \seealso{
 \code{\link[=socca]{socca()}} for the user-facing constructor.

@@ -26,31 +26,35 @@ handled here.}
 
 \item{...}{Passed on to methods.}
 
-\item{dt_core}{One row per core: \code{core_id}, \code{site_id}, \code{year} (the year
-this core was sampled), \code{land_use}, \code{land_use_sub}, \code{u} (canonical
-4-category land-use code), \code{loc_id}.}
+\item{dt_core}{One row per core: \code{core_id}, \code{year} (the year this core was
+sampled), \code{land_use}, \code{land_use_sub}, \code{u} (canonical land-use code - one
+of "woods"/"crops"/"grass"/"rough", stored as a factor), \code{loc_id}.}
 
-\item{dt_site}{One row per site: \code{site_id}, \code{site} (name), \code{study} (the
-dataset/study this site's data comes from - distinct from a survey
-occasion), \code{region}, \code{lon}, \code{lat}.}
+\item{dt_site}{Exactly one row, describing the site this object
+represents: \code{site_id}, \code{site} (name), \code{study} (the dataset/study this
+site's data comes from - distinct from a survey occasion), \code{region},
+\code{lon}, \code{lat}.}
 
-\item{dt_landuse}{Optional. A site's land-use \emph{timeline}, independent of
-which years happen to have soil samples: \code{site_id}, \code{year} (a land-use
-change year), \code{name_u}. \code{NULL} if not yet recorded.}
+\item{dt_landuse}{Optional. The site's land-use \emph{timeline}, as the sparse
+change-point history you'd naturally record ("land use changed to X in
+year Y"): \code{year}, \code{u}. Padded internally to a complete annual sequence
+(via \code{\link[=pad_data]{pad_data()}}) before storage, with a chronological \code{i_u} added
+(order of first appearance of each \code{u} value at this site - used only
+to index equilibrium-stock parameters, not the same thing as \code{u}
+itself). \code{NULL} if not yet recorded.}
 
 \item{dt_methods}{Optional. Field/lab methodology behind one survey (one
-sampling round at one site), keyed by \code{site_id} + \code{year}. Expected to be
-sparse or entirely absent for most existing data. \code{NULL} if not
-recorded.}
+sampling round at this site), keyed by \code{year}. Expected to be sparse or
+entirely absent for most existing data. \code{NULL} if not recorded.}
 }
 \value{
 A \code{socca} object.
 }
 \description{
 Constructor for \code{socca} objects, the data structure \code{socca} functions use
-to represent soil organic carbon stock observations and their metadata.
-A \code{socca} object is a list of five \code{data.table}s - see \code{\link[=new_socca]{new_socca()}} for
-what each one holds.
+to represent one site's soil organic carbon stock observations and
+metadata. A \code{socca} object is a list of \code{data.table}s - see \code{\link[=new_socca]{new_socca()}}
+for what each one holds.
 }
 \details{
 \code{data.frame} inputs are converted to \code{data.table} automatically; this is
@@ -63,7 +67,7 @@ dt_obs <- data.table::data.table(
   f_obs = 0.025
 )
 dt_core <- data.table::data.table(
-  core_id = "c1", site_id = "s1", year = 2020, u = "grass"
+  core_id = "c1", year = 2020, u = "grass"
 )
 dt_site <- data.table::data.table(
   site_id = "s1", site = "Example site", study = "example"

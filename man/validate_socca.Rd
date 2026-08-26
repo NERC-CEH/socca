@@ -2,7 +2,7 @@
 % Please edit documentation in R/validate_socca.R
 \name{validate_socca}
 \alias{validate_socca}
-\title{Validate the five tables of a \code{socca} object}
+\title{Validate the tables of a \code{socca} object}
 \usage{
 validate_socca(dt_obs, dt_core, dt_site, dt_landuse, dt_methods)
 }
@@ -15,31 +15,31 @@ plus any derived interval/cumulative stock columns. Always in canonical
 units (kg C/m^3, m) - unit conversion is an ingestion-time concern, not
 handled here.}
 
-\item{dt_core}{One row per core: \code{core_id}, \code{site_id}, \code{year} (the year
-this core was sampled), \code{land_use}, \code{land_use_sub}, \code{u} (canonical
-4-category land-use code), \code{loc_id}.}
+\item{dt_core}{One row per core: \code{core_id}, \code{year} (the year this core was
+sampled), \code{land_use}, \code{land_use_sub}, \code{u} (canonical land-use code - one
+of "woods"/"crops"/"grass"/"rough", stored as a factor), \code{loc_id}.}
 
-\item{dt_site}{One row per site: \code{site_id}, \code{site} (name), \code{study} (the
-dataset/study this site's data comes from - distinct from a survey
-occasion), \code{region}, \code{lon}, \code{lat}.}
+\item{dt_site}{Exactly one row, describing the site this object
+represents: \code{site_id}, \code{site} (name), \code{study} (the dataset/study this
+site's data comes from - distinct from a survey occasion), \code{region},
+\code{lon}, \code{lat}.}
 
-\item{dt_landuse}{Optional. A site's land-use \emph{timeline}, independent of
-which years happen to have soil samples: \code{site_id}, \code{year} (a land-use
-change year), \code{name_u}. \code{NULL} if not yet recorded.}
+\item{dt_landuse}{The already-built annual table (see
+\code{\link[=build_dt_landuse]{build_dt_landuse()}}), not the sparse constructor input.}
 
 \item{dt_methods}{Optional. Field/lab methodology behind one survey (one
-sampling round at one site), keyed by \code{site_id} + \code{year}. Expected to be
-sparse or entirely absent for most existing data. \code{NULL} if not
-recorded.}
+sampling round at this site), keyed by \code{year}. Expected to be sparse or
+entirely absent for most existing data. \code{NULL} if not recorded.}
 }
 \value{
 \code{TRUE}, invisibly, if no error was raised.
 }
 \description{
-Structural checks (wrong type, missing required columns, broken
-cross-table references) raise an error. Completeness gaps that are a
-normal, expected feature of real soil carbon data (no \code{dt_landuse} yet
-recorded for a site, no \code{dt_methods} at all, a blank \code{land_use_sub})
-raise a warning instead, since they don't corrupt anything downstream.
+Structural checks (wrong type, missing required columns, a broken
+\code{core_id} reference, more than one site) raise an error. Completeness
+gaps that are a normal, expected feature of real soil carbon data (no
+land-use history recorded, no \code{dt_methods} at all, a blank
+\code{land_use_sub}) raise a warning instead, since they don't corrupt
+anything downstream.
 }
 \keyword{internal}
