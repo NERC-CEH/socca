@@ -1,3 +1,22 @@
+# socca 0.3.4
+
+* Fixed `data-raw/fit_priors_dSu.R`'s reference-dataset filter
+  (`dt[site_id != "EB" & year != 2023]`): the `& year != 2023` clause was
+  meant to additionally exclude Easter Bush's own 2023 survey, but
+  `site_id != "EB"` already removes every EB row - its only real effect
+  was silently dropping the entire 10,793-row Bradley survey (41% of the
+  whole reference dataset), since Bradley's `year` is `NA` for every row
+  and `NA != 2023` is `NA`, which `data.table` treats as "exclude" when
+  filtering. The bundled `dt_prior_stats_dSu` was derived from ~13,391 of
+  the ~24,184 available non-EB rows.
+* Consequence of the above: `"rough"` land use previously had no fitted
+  row of its own in `dt_prior_stats_dSu$logS_by_u` at all (Countryside
+  Survey's rough sites are single-depth per core, so alone they can't
+  support a fit) - every rough-land-use prior silently fell back to the
+  pooled statistics, with no error or warning. It now gets a real,
+  dedicated row (`n_cores_used = 1317`). `woods`/`crops`/`grass`/`pooled`
+  and the pooled `beta` prior are numerically unchanged by this fix.
+
 # socca 0.3.3
 
 * `make_loglik()` (single-survey model) no longer `data.table::copy()`s its

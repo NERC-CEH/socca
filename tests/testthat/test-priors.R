@@ -3,10 +3,14 @@ test_that("get_logS_prior_stats() looks up a canonical land use, falling back to
   expect_equal(nrow(row_grass), 1)
   expect_equal(as.character(row_grass$u), "grass")
 
-  # "rough" may or may not have its own fitted row depending on the
-  # reference dataset - either way, a real, finite row comes back
+  # "rough" has its own fitted row only once the Bradley survey is
+  # correctly included in data-raw/fit_priors_dSu.R's input (see that
+  # file's own comment) - CS-source rough sites alone can't support a fit
+  # (single depth per core), so without Bradley this silently fell back to
+  # "pooled" instead, with no error or warning to reveal it
   row_rough <- get_logS_prior_stats("rough")
   expect_equal(nrow(row_rough), 1)
+  expect_equal(as.character(row_rough$u), "rough")
   expect_true(is.finite(row_rough$mean_logS))
 
   row_weak <- get_logS_prior_stats("grass", prior_type = "weakly-informative")

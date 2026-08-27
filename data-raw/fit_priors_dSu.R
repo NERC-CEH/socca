@@ -24,7 +24,14 @@ z1 <- 0.8 # lower depth limit, m
 min_cores_for_lu_fit <- 20
 
 dt <- readRDS("data-raw/dt_soilc.rds")
-dt <- dt[site_id != "EB" & year != 2023]
+# exclude EB only, so the worked-example site doesn't inform its own prior
+# - NOT "& year != 2023" as this used to read: Bradley's `year` is NA for
+# every one of its 10,793 rows (a separate, unrelated data-quality issue),
+# and `NA != 2023` is NA, which silently drops the row from a data.table
+# filter - so that clause was excluding the entire Bradley survey (41% of
+# the whole reference dataset) as an unintended side effect, not a
+# deliberate exclusion
+dt <- dt[site_id != "EB"]
 dt[, n := .N, by = core_id]
 
 # fits log(S) (and beta, for the pooled case) from cores with at least
