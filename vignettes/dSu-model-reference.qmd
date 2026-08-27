@@ -66,7 +66,7 @@ where $j$ is the number of years elapsed since the segment began and $S_\mathrm{
 
 **The very first segment is an exception to @eq-stock-over-time, not an instance of it.** Its stock is held flat at $S_{t_1}$ for the segment's entire duration — it never moves toward $S_u^{eq}$ at all, however many years the segment lasts. With no information about what happened *before* the record starts, there's no valid elapsed time to apply the exponential-approach formula within this segment. Only from the first land-use change onward does @eq-stock-over-time actually apply.
 
-This is implemented two ways internally, for two different purposes: `get_S_tu()` computes one draw's trajectory year-by-year (called inside the MCMC likelihood, tens or hundreds of thousands of times per fit, so written as a plain vector loop rather than a `data.table` pipeline); `get_S_tu_draws()` computes the same trajectory for *many* draws at once by exploiting @eq-stock-over-time's closed form within a segment, looping over segments (few) rather than draws (many). The two agree exactly, illustrated here on the bundled `soc_EB` example site's real land-use history (grass 2000–2009, cropland 2010–2020):
+This is implemented two ways internally, for two different purposes: `get_S_tu()` computes one draw's trajectory year-by-year (called inside the MCMC likelihood, tens or hundreds of thousands of times per fit, so written as a plain vector loop rather than a `data.table` pipeline); `get_S_tu_draws()` computes the same trajectory for *many* draws at once by exploiting @eq-stock-over-time's closed form within a segment, looping over segments (few) rather than draws (many). The two agree exactly, illustrated here on the bundled `soc_EB` example's land-use history (grass 2000–2009, cropland 2010–2020):
 
 ```{r single-vs-vectorised}
 dt_landuse <- soc_EB$dt_landuse
@@ -93,7 +93,7 @@ all.equal(dt_single$S, dt_draws$S) # equal to floating-point precision, not bit-
 #| echo: false
 #| fig-width: 6
 #| fig-height: 3.5
-#| fig-cap: "The demo trajectory at Easter Bush's real land-use history: flat at S_t1 during the first (grass) segment, then bending toward crops' equilibrium after the 2010 transition."
+#| fig-cap: "The demo trajectory at Easter Bush's example land-use history: flat at S_t1 during the first (grass) segment, then bending toward crops' equilibrium after the 2010 transition."
 p <- ggplot(dt_single, aes(year, S))
 p <- p + geom_vline(xintercept = 2009.5, linetype = "dashed", colour = "grey50")
 p <- p + geom_line(linewidth = 1)
@@ -141,7 +141,7 @@ A few lower-level pieces are unexported (`@keywords internal`) — worth knowing
 
 ## A worked example
 
-Using the bundled `soc_EB` example — Easter Bush, grass until 2010 then cropland, with surveys in 2004, 2011, 2012 and 2023:
+Using the bundled `soc_EB` example: Easter Bush's real soil-core observations from surveys in 2004, 2011, 2012 and 2023, overlaid with a synthetic land-use history (grass until 2010, then cropland) constructed to give the change model a real transition to demonstrate on — the site was actually grassland throughout (`soc_EB$dt_core$u` records this), so treat the transition itself as illustrative, not a real event at this site.
 
 ```{r worked-example-print}
 print(soc_EB)
