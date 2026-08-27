@@ -21,8 +21,6 @@
 #' @keywords internal
 make_loglik <- function(dt, z1, sigma, v_names_p) {
   function(v_theta) {
-    dt <- data.table::copy(dt)
-
     log_S <- v_theta[match("log_S", v_names_p)]
     beta <- v_theta[match("beta", v_names_p)]
     # gamma represents a systematic (not random) measurement bias, assumed
@@ -33,12 +31,16 @@ make_loglik <- function(dt, z1, sigma, v_names_p) {
     S <- exp(log_S)
     log_rho_z0 <- log((S * beta) / (exp(beta * z1) - 1))
 
-    dt[, rho := exp(log_rho_z0 + beta * z)]
-    dt[, f_pred := rho / rho_fe]
-    dt[, f_pred := f_pred + gamma * f_pred]
+    # plain vectors, not data.table `:=` - dt is only ever read here, never
+    # mutated (matching make_loglik_dSu()), so this closure never needs to
+    # copy() its captured dt on every call, and stays safe to reuse even if
+    # BayesianTools is ever run with parallel = TRUE in the future
+    v_rho <- exp(log_rho_z0 + beta * dt$z)
+    v_f_pred <- v_rho / dt$rho_fe
+    v_f_pred <- v_f_pred + gamma * v_f_pred
 
-    dt[, prob := stats::dnorm(f_obs, mean = f_pred, sd = sigma, log = TRUE)]
-    loglik <- dt[, sum(prob)]
+    v_prob <- stats::dnorm(dt$f_obs, mean = v_f_pred, sd = sigma, log = TRUE)
+    loglik <- sum(v_prob)
     # BayesianTools expects -Inf (not NA) to signal an invalid/rejected draw
     if (is.na(loglik)) {
       return(-Inf)

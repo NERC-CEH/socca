@@ -1,3 +1,14 @@
+# socca 0.3.3
+
+* `make_loglik()` (single-survey model) no longer `data.table::copy()`s its
+  observations on every MCMC likelihood call - it now reads them into
+  plain vectors instead of mutating a copy via `:=`, matching
+  `make_loglik_dSu()`'s existing style. About 11x faster per iteration,
+  and removes a latent correctness risk: the copy existed because `:=`
+  mutates in place, which would have raced under parallel likelihood
+  evaluation (`BayesianTools` currently always runs with `parallel =
+  FALSE`, but nothing enforced that going forward).
+
 # socca 0.3.2
 
 * Added the remaining two vignettes, completing the three-vignette

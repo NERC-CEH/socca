@@ -78,12 +78,12 @@ function(v_theta) {
   S <- exp(log_S)
   log_rho_z0 <- log((S * beta) / (exp(beta * z1) - 1))
 
-  dt[, rho := exp(log_rho_z0 + beta * z)]
-  dt[, f_pred := rho / rho_fe]
-  dt[, f_pred := f_pred + gamma * f_pred] # the systematic bias, gamma
+  rho <- exp(log_rho_z0 + beta * dt$z)
+  f_pred <- rho / dt$rho_fe
+  f_pred <- f_pred + gamma * f_pred # the systematic bias, gamma
 
-  dt[, prob := stats::dnorm(f_obs, mean = f_pred, sd = sigma, log = TRUE)]
-  sum(dt$prob) # the log-likelihood BayesianTools actually uses
+  prob <- stats::dnorm(dt$f_obs, mean = f_pred, sd = sigma, log = TRUE)
+  sum(prob) # the log-likelihood BayesianTools actually uses
 }
 ```
 
