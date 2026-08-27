@@ -1,3 +1,20 @@
+# socca 0.3.2
+
+* Added the remaining two vignettes, completing the three-vignette
+  migration from `soccatoa_stats`: "Estimating carbon stock at a single
+  point in time" (`vignettes/estimating-carbon-stock.qmd`) and "Estimating
+  change in soil organic carbon stock" (`vignettes/estimating-change.qmd`),
+  both rewritten against the current public API rather than the old
+  `.GlobalEnv`-dependent free functions they originally documented.
+* Corrected `dSu-model-reference.qmd`: `soc_EB`'s land-use transition
+  (grass to cropland in 2010) is a synthetic history overlaid on real
+  soil-core observations for the change model to demonstrate on - the
+  site was actually grassland throughout. The vignette previously
+  overstated this as the site's "real land-use history" in three places.
+* The pkgdown site now deploys via GitHub Actions
+  (`.github/workflows/pkgdown.yaml`) rather than requiring a manual
+  `docs/` commit, so it can't silently drift out of sync with source.
+
 # socca 0.3.1
 
 * Added the package's first vignette, "The dSu model: code reference"

@@ -16,6 +16,7 @@ library(socca)
 library(data.table)
 library(ggplot2)
 library(latex2exp)
+set.seed(586)
 ```
 
 ## Purpose of this page
@@ -135,7 +136,7 @@ plot_priors_dSu(
 A few lower-level pieces are unexported (`@keywords internal`) — worth knowing about, but not part of the package's public interface:
 
 - **`get_S_tu()`** / **`get_S_tu_draws()`** — reconstruct the stock trajectory (see above): one draw at a time, or vectorised across many draws.
-- **`make_loglik_dSu(dt, dt_landuse, z1, sigma, v_names_p, v_year, v_survey_id)`** — a factory function: called once per fit with the real observations captured explicitly, returning a `function(v_theta)` closure suitable for `BayesianTools::createBayesianSetup()`. `beta` is looked up by `year`, `gamma` by `survey_id`.
+- **`make_loglik_dSu(dt, dt_landuse, z1, sigma, v_names_p, v_year, v_survey_id)`** — builds the scoring function `BayesianTools::createBayesianSetup()` actually calls during fitting. You give it the real observations and settings once, and it hands back a ready-made function that already has that data built into it, so from then on fitting only ever has to supply the proposed parameter values. `beta` is looked up by `year`, `gamma` by `survey_id`.
 - **`get_u_segments()`** — collapses an annual `dt_landuse` into one row per contiguous land-use run; used for the shaded backgrounds in `plot(fit, type = "trajectory")`.
 - **`get_unsupported_stock_dSu()`** — a diagnostic: which stock parameters have no directly-informing survey, given the real land-use segments and survey years. Not an error — `estimate_carbon_stock_change()` runs it automatically and reports the result as a `message()` and in `fit$settings$v_unsupported_stock` (see below).
 

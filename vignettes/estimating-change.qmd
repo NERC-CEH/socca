@@ -1,0 +1,112 @@
+---
+title: "Estimating change in soil organic carbon stock"
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Estimating change in soil organic carbon stock}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  cache: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(socca)
+library(data.table)
+library(ggplot2)
+library(latex2exp)
+set.seed(586)
+```
+
+## Purpose of this page
+
+This page extends the single-survey model (see `vignette("estimating-carbon-stock")`) to estimate *change* in soil carbon stock between two or more surveys, using the land-use-change-aware "dSu" model. For the model's mechanics, parameter naming, and a first worked example, see `vignette("dSu-model-reference")`; here, we focus on an applied question those mechanics raise directly: how much does the reported change actually depend on the choice of prior?
+
+## Why prior choice matters here
+
+Soil carbon stock moves toward a land-use-specific equilibrium $S_u^{eq}$ after a change in land use, following the model of land-use change used in the UK greenhouse-gas inventory [@Levy2018]:
+
+$$
+S_t = S_{u}^\mathrm{eq} - (S_{u}^\mathrm{eq} - S_{t1}) \exp(-k \Delta t)
+$$ {#eq-S-with-t}
+
+Unlike the single-survey model, this needs a *land-use-specific* stock prior for every category present in a site's history, since different land uses have genuinely different equilibrium stocks. But real land-use histories often don't survey every category while it's actually in effect - a land use present only in a site's very first segment, for instance, never gets to directly inform its own equilibrium (see `vignette("dSu-model-reference")`'s worked example). For a parameter like that, the prior *is* effectively the estimate, so it's worth checking directly how much that choice actually matters.
+
+## The example site
+
+`soc_EB`'s real depth-profile observations, with a synthetic land-use history overlaid (grass until 2010, then cropland) to give the model a real transition to demonstrate on - see `plot_luc()`:
+
+```{r fig-luc}
+#| fig-cap: "soc_EB's land-use history, survey years marked."
+plot_luc(soc_EB)
+```
+
+## Fitting with the default, land-use-specific prior
+
+Fitting uses the `BayesianTools` package [@Hartig2017] and the DREAM sampler [@terBraak2008] - the same machinery `estimate_carbon_stock()` uses for the single-survey model:
+
+```{r fit-u-specific}
+#| cache: true
+fit_u <- estimate_carbon_stock_change(soc_EB, t1 = 2004, t2 = 2011, psi = 0)
+summary(fit_u)
+```
+
+```{r fig-priors-u}
+#| fig-cap: "The land-use-specific prior actually used - each stock facet labelled by the land use that informed it."
+n_u <- max(soc_EB$dt_landuse$i_u)
+v_u <- soc_EB$dt_landuse$u[match(seq_len(n_u), soc_EB$dt_landuse$i_u)]
+plot_priors_dSu(
+  fit_u$settings$prior,
+  v_u = v_u,
+  v_year = fit_u$settings$v_year,
+  v_survey_id = fit_u$settings$v_survey_id
+)
+```
+
+```{r unsupported-stock}
+fit_u$settings$v_unsupported_stock
+```
+
+`log_S_eq_u1` - grass's equilibrium - is exactly this kind of unsupported parameter: grass is only ever the first segment here, so its posterior tracks its prior directly.
+
+## Sensitivity to prior choice
+
+To check whether that matters, refit with `prior_type = "weakly-informative"` - the same pooled statistic for *every* stock parameter, regardless of land use, as if no land-use stratification had been done. Same data, same `psi`, same seed; the prior is the only thing that differs:
+
+```{r fit-weak}
+#| cache: true
+fit_weak <- estimate_carbon_stock_change(
+  soc_EB,
+  t1 = 2004,
+  t2 = 2011,
+  psi = 0,
+  prior_type = "weakly-informative"
+)
+```
+
+```{r fig-S-eq-u1-compare}
+#| fig-cap:
+#|   - "log_S_eq_u1's posterior under the default, land-use-specific prior."
+#|   - "The same parameter under the weakly-informative prior - visibly different, since nothing in the data pulls it either way."
+plot(fit_u, type = "posterior", param = "S_eq_u1")
+plot(fit_weak, type = "posterior", param = "S_eq_u1")
+```
+
+```{r tbl-prior-sensitivity}
+dt_compare <- rbind(
+  fit_u$dt_change[, list(prior_type = "u-specific", mean_dS = mean(dS), sd_dS = sd(dS))],
+  fit_weak$dt_change[,
+    list(prior_type = "weakly-informative", mean_dS = mean(dS), sd_dS = sd(dS))
+  ]
+)
+dt_compare
+```
+
+As expected, the unsupported parameter's posterior clearly tracks whichever prior it was given - confirming the land-use-specific prior is doing real work, not just cosmetic labelling. Whether the *headline* change estimate (`dS`) also shifts meaningfully depends on how much the two priors actually disagree for the land uses present at this particular site; here it stays broadly similar, since `dS` is read off the fitted trajectory between two years that *are* both directly supported by data, and isn't itself one of the parameters whose prior just changed.
+
+## Relating this back to psi
+
+`vignette("estimating-carbon-stock")` showed that a single survey can't separate a true stock difference from `gamma`, its own systematic measurement bias - whatever `psi` is assumed, that uncertainty passes essentially unchanged into the estimated stock. The change model's `survey_id`-indexed `gamma` is the direct response to that: independent surveys of the same site get independent, genuinely separate biases, which can partially cancel when what's reported is the *change* between them rather than either stock alone.
+
+## References
