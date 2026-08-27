@@ -25,6 +25,7 @@ Suggests:
     quarto,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+Config/Needs/website: pkgdown
 URL: https://nerc-ceh.github.io/socca/
 LazyData: true
 VignetteBuilder: quarto
