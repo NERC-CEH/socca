@@ -51,7 +51,7 @@ print.socca_fit <- function(x, ...) {
       "->",
       s$t2,
       "(",
-      length(s$v_year_survey),
+      length(s$v_survey_id),
       "survey(s) fitted jointly )\n"
     )
   }

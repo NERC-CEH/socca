@@ -1,3 +1,14 @@
+# socca 0.3.1
+
+* Added the package's first vignette, "The dSu model: code reference"
+  (`vignettes/dSu-model-reference.qmd`), migrated from `soccatoa_stats`'s
+  `dSu_model_reference.qmd` and rewritten against the current public API
+  (built via Quarto - `VignetteBuilder: quarto`).
+* Fixed `print.socca_fit()` for change-model fits: it referenced a stale
+  `v_year_survey` settings field that no longer exists (renamed to
+  `v_year`/`v_survey_id`), so it always silently printed "0 survey(s)
+  fitted jointly" regardless of the real count.
+
 # socca 0.3.0
 
 * Migrated the stabilised carbon-stock/change estimation functions from

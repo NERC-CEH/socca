@@ -1,6 +1,6 @@
 Package: socca
 Title: Soil Organic Carbon Change Analysis
-Version: 0.3.0
+Version: 0.3.1
 Authors@R:
     person("Peter", "Levy", email = "plevy@ceh.ac.uk",
            role = c("aut", "cre", "cph"),
@@ -21,7 +21,10 @@ Imports:
     ggplot2,
     latex2exp
 Suggests:
+    knitr,
+    quarto,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 URL: https://nerc-ceh.github.io/socca/
 LazyData: true
+VignetteBuilder: quarto
