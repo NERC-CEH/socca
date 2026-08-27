@@ -9,7 +9,8 @@ A list with two elements:
 \describe{
 \item{logS_by_u}{A data.table with one row per canonical land use, plus
 a \code{"pooled"} fallback row: \code{u}, \code{mean_logS}, \code{sd_logS},
-\code{n_cores_used}, \code{min_depths_used}.}
+\code{n_rows_used}, \code{n_groups_used} (distinct \code{site_id}:\code{loc_id}
+combinations).}
 \item{beta}{A list with \code{mean}/\code{sd} for the pooled depth-decay slope
 prior (not stratified by land use).}
 }
@@ -22,8 +23,13 @@ dt_prior_stats_dSu
 }
 \description{
 Per-land-use \code{log(S)} prior mean/sd, plus a pooled \code{beta} prior, fitted
-from a multi-site reference dataset by \code{data-raw/fit_priors_dSu.R}. Used
-by \code{\link[=get_priors]{get_priors()}}/\code{\link[=get_priors_dSu]{get_priors_dSu()}} (via \code{\link[=get_logS_prior_stats]{get_logS_prior_stats()}}) as
-the default \code{dt_prior_stats}.
+from a multi-site reference dataset by \code{data-raw/fit_priors_dSu.R} -
+one hierarchical mixed model (\code{log(rho_c) ~ z * u + (z | site_id/loc_id)}) across all pooled raw depth observations, mirroring
+the method of Levy et al. 2024e's own analysis repo. \code{mean_logS}/
+\code{sd_logS} reflect a \emph{new} site's predictive spread for that land use
+(population-level estimate plus site/location random-effect variance),
+not just the fitted curve's own precision. Used by
+\code{\link[=get_priors]{get_priors()}}/\code{\link[=get_priors_dSu]{get_priors_dSu()}} (via \code{\link[=get_logS_prior_stats]{get_logS_prior_stats()}}) as the
+default \code{dt_prior_stats}.
 }
 \keyword{datasets}

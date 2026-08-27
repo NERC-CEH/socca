@@ -1,11 +1,11 @@
 Package: socca
 Title: Soil Organic Carbon Change Analysis
-Version: 0.3.4
+Version: 0.4.0
 Authors@R:
     person("Peter", "Levy", email = "plevy@ceh.ac.uk",
            role = c("aut", "cre", "cph"),
            comment = c(ORCID = "https://orcid.org/0000-0002-8505-1901"))
-Description: Defines a data structure for one site's soil organic carbon
+Description: Defines a data structure for soil organic carbon
     stock observations and metadata, and functions for estimating carbon
     stock and stock change under land-use change using a Bayesian
     exponential-approach-to-equilibrium model.
