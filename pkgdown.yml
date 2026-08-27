@@ -3,7 +3,9 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   dSu-model-reference: dSu-model-reference.html
-last_built: 2026-08-27T10:30Z
+  estimating-carbon-stock: estimating-carbon-stock.html
+  estimating-change: estimating-change.html
+last_built: 2026-08-27T11:53Z
 urls:
   reference: https://nerc-ceh.github.io/socca/reference
   article: https://nerc-ceh.github.io/socca/articles

@@ -6,6 +6,7 @@ library(socca)
 library(data.table)
 library(ggplot2)
 library(latex2exp)
+set.seed(586)
 ```
 
 ## Purpose of this page
@@ -225,11 +226,13 @@ knowing about, but not part of the package’s public interface:
   — reconstruct the stock trajectory (see above): one draw at a time, or
   vectorised across many draws.
 - **`make_loglik_dSu(dt, dt_landuse, z1, sigma, v_names_p, v_year, v_survey_id)`**
-  — a factory function: called once per fit with the real observations
-  captured explicitly, returning a `function(v_theta)` closure suitable
-  for
-  [`BayesianTools::createBayesianSetup()`](https://rdrr.io/pkg/BayesianTools/man/createBayesianSetup.html).
-  `beta` is looked up by `year`, `gamma` by `survey_id`.
+  — builds the scoring function
+  [`BayesianTools::createBayesianSetup()`](https://rdrr.io/pkg/BayesianTools/man/createBayesianSetup.html)
+  actually calls during fitting. You give it the real observations and
+  settings once, and it hands back a ready-made function that already
+  has that data built into it, so from then on fitting only ever has to
+  supply the proposed parameter values. `beta` is looked up by `year`,
+  `gamma` by `survey_id`.
 - **[`get_u_segments()`](https://nerc-ceh.github.io/socca/reference/get_u_segments.md)**
   — collapses an annual `dt_landuse` into one row per contiguous
   land-use run; used for the shaded backgrounds in
@@ -337,18 +340,18 @@ print(fit)
     Potential scale reduction factors:
 
           Point est. Upper C.I.
-    par 1       1.05       1.14
-    par 2       1.03       1.09
-    par 3       1.01       1.04
-    par 4       1.04       1.14
-    par 5       1.02       1.04
-    par 6       1.04       1.11
+    par 1       1.02       1.07
+    par 2       1.01       1.02
+    par 3       1.02       1.08
+    par 4       1.02       1.08
+    par 5       1.00       1.01
+    par 6       1.04       1.12
     par 7       1.01       1.01
-    par 8       1.02       1.07
+    par 8       1.01       1.04
 
     Multivariate psrf
 
-    1.08
+    1.06
 
 ``` r
 
@@ -392,15 +395,15 @@ summary(fit)
     ---------------------------------
     S at year 2004 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.69   12.85   12.89   12.89   12.93   13.11
+      12.72   12.86   12.90   12.90   12.94   13.12
 
     S at year 2011 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.59   12.72   12.76   12.76   12.79   12.97
+      12.58   12.74   12.77   12.77   12.81   12.99
 
     dS ( 2004 -> 2011 ):
         Min.  1st Qu.   Median     Mean  3rd Qu.     Max.
-    -0.29883 -0.17305 -0.13914 -0.13113 -0.09403  0.17474 
+    -0.33001 -0.17157 -0.13773 -0.12986 -0.08882  0.06498 
 
 ### Default `use_years`: using every survey, not just `t1`/`t2`
 
