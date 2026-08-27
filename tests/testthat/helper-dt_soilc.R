@@ -8,8 +8,18 @@
 # against realistic data, it isn't a claim that it resolves those
 # conflicts correctly. dt_landuse isn't derivable from dt_soilc at all
 # (it has no land-use-change history) - callers supply it separately.
-split_dt_soilc_one_site <- function(dt, this_site_id) {
+#
+# `this_loc_id`: optional further filter to one `loc_id` within the site.
+# A `site_id` here is often a coarser grouping than one homogeneous
+# land-use location - `site_id` alone can span several `loc_id`s with
+# genuinely different `u` values (real subplot heterogeneity, not a data
+# error), so picking a single clean land use for a fitting test sometimes
+# needs this narrower filter; `site_id` alone is enough for most sites.
+split_dt_soilc_one_site <- function(dt, this_site_id, this_loc_id = NULL) {
   dt <- dt[site_id == this_site_id]
+  if (!is.null(this_loc_id)) {
+    dt <- dt[loc_id == this_loc_id]
+  }
 
   dt_obs <- dt[,
     list(core_id, i, z, d, rho_fe, rho_c, f_obs, s_fei, S_fez, s_ci, S_cz, z2)
