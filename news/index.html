@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,11 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.4" id="socca-034">socca 0.3.4<a class="anchor" aria-label="anchor" href="#socca-034"></a></h2>
+<ul><li>Fixed <code>data-raw/fit_priors_dSu.R</code>’s reference-dataset filter (<code>dt[site_id != "EB" &amp; year != 2023]</code>): the <code>&amp; year != 2023</code> clause was meant to additionally exclude Easter Bush’s own 2023 survey, but <code>site_id != "EB"</code> already removes every EB row - its only real effect was silently dropping the entire 10,793-row Bradley survey (41% of the whole reference dataset), since Bradley’s <code>year</code> is <code>NA</code> for every row and <code>NA != 2023</code> is <code>NA</code>, which <code>data.table</code> treats as “exclude” when filtering. The bundled <code>dt_prior_stats_dSu</code> was derived from ~13,391 of the ~24,184 available non-EB rows.</li>
+<li>Consequence of the above: <code>"rough"</code> land use previously had no fitted row of its own in <code>dt_prior_stats_dSu$logS_by_u</code> at all (Countryside Survey’s rough sites are single-depth per core, so alone they can’t support a fit) - every rough-land-use prior silently fell back to the pooled statistics, with no error or warning. It now gets a real, dedicated row (<code>n_cores_used = 1317</code>). <code>woods</code>/<code>crops</code>/<code>grass</code>/<code>pooled</code> and the pooled <code>beta</code> prior are numerically unchanged by this fix.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.3" id="socca-033">socca 0.3.3<a class="anchor" aria-label="anchor" href="#socca-033"></a></h2>
 <ul><li>

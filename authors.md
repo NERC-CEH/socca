@@ -8,12 +8,12 @@
 ## Citation
 
 Levy P (2026). *socca: Soil Organic Carbon Change Analysis*. R package
-version 0.3.3, <https://nerc-ceh.github.io/socca/>.
+version 0.3.4, <https://nerc-ceh.github.io/socca/>.
 
     @Manual{,
       title = {socca: Soil Organic Carbon Change Analysis},
       author = {Peter Levy},
       year = {2026},
-      note = {R package version 0.3.3},
+      note = {R package version 0.3.4},
       url = {https://nerc-ceh.github.io/socca/},
     }
