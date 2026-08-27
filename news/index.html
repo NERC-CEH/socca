@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,11 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.3" id="socca-033">socca 0.3.3<a class="anchor" aria-label="anchor" href="#socca-033"></a></h2>
+<ul><li>
+<code><a href="../reference/make_loglik.html">make_loglik()</a></code> (single-survey model) no longer <code><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">data.table::copy()</a></code>s its observations on every MCMC likelihood call - it now reads them into plain vectors instead of mutating a copy via <code>:=</code>, matching <code><a href="../reference/make_loglik_dSu.html">make_loglik_dSu()</a></code>’s existing style. About 11x faster per iteration, and removes a latent correctness risk: the copy existed because <code>:=</code> mutates in place, which would have raced under parallel likelihood evaluation (<code>BayesianTools</code> currently always runs with <code>parallel = FALSE</code>, but nothing enforced that going forward).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.2" id="socca-032">socca 0.3.2<a class="anchor" aria-label="anchor" href="#socca-032"></a></h2>
 <ul><li>Added the remaining two vignettes, completing the three-vignette migration from <code>soccatoa_stats</code>: “Estimating carbon stock at a single point in time” (<code>vignettes/estimating-carbon-stock.qmd</code>) and “Estimating change in soil organic carbon stock” (<code>vignettes/estimating-change.qmd</code>), both rewritten against the current public API rather than the old <code>.GlobalEnv</code>-dependent free functions they originally documented.</li>

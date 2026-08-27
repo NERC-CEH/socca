@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,12 +139,12 @@ f^\mathrm{obs} = f + \gamma f + \epsilon
 <span>  <span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">log_S</span><span class="op">)</span></span>
 <span>  <span class="va">log_rho_z0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="va">S</span> <span class="op">*</span> <span class="va">beta</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">beta</span> <span class="op">*</span> <span class="va">z1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="va">dt</span><span class="op">[</span>, <span class="va">rho</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">log_rho_z0</span> <span class="op">+</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">z</span><span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="va">dt</span><span class="op">[</span>, <span class="va">f_pred</span> <span class="op">:=</span> <span class="va">rho</span> <span class="op">/</span> <span class="va">rho_fe</span><span class="op">]</span></span>
-<span>  <span class="va">dt</span><span class="op">[</span>, <span class="va">f_pred</span> <span class="op">:=</span> <span class="va">f_pred</span> <span class="op">+</span> <span class="va">gamma</span> <span class="op">*</span> <span class="va">f_pred</span><span class="op">]</span> <span class="co"># the systematic bias, gamma</span></span>
+<span>  <span class="va">rho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">log_rho_z0</span> <span class="op">+</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">dt</span><span class="op">$</span><span class="va">z</span><span class="op">)</span></span>
+<span>  <span class="va">f_pred</span> <span class="op">&lt;-</span> <span class="va">rho</span> <span class="op">/</span> <span class="va">dt</span><span class="op">$</span><span class="va">rho_fe</span></span>
+<span>  <span class="va">f_pred</span> <span class="op">&lt;-</span> <span class="va">f_pred</span> <span class="op">+</span> <span class="va">gamma</span> <span class="op">*</span> <span class="va">f_pred</span> <span class="co"># the systematic bias, gamma</span></span>
 <span></span>
-<span>  <span class="va">dt</span><span class="op">[</span>, <span class="va">prob</span> <span class="op">:=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">f_obs</span>, mean <span class="op">=</span> <span class="va">f_pred</span>, sd <span class="op">=</span> <span class="va">sigma</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span> <span class="co"># the log-likelihood BayesianTools actually uses</span></span>
+<span>  <span class="va">prob</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">f_obs</span>, mean <span class="op">=</span> <span class="va">f_pred</span>, sd <span class="op">=</span> <span class="va">sigma</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">prob</span><span class="op">)</span> <span class="co"># the log-likelihood BayesianTools actually uses</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="prior-distributions">Prior distributions<a class="anchor" aria-label="anchor" href="#prior-distributions"></a>
