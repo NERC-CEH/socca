@@ -113,8 +113,8 @@ as a plain vector loop rather than a `data.table` pipeline);
 computes the same trajectory for *many* draws at once by exploiting
 [Equation 1](#eq-stock-over-time)’s closed form within a segment,
 looping over segments (few) rather than draws (many). The two agree
-exactly, illustrated here on the bundled `soc_EB` example site’s real
-land-use history (grass 2000–2009, cropland 2010–2020):
+exactly, illustrated here on the bundled `soc_EB` example’s land-use
+history (grass 2000–2009, cropland 2010–2020):
 
 ``` r
 
@@ -142,9 +142,9 @@ all.equal(dt_single$S, dt_draws$S) # equal to floating-point precision, not bit-
 
 ![](dSu-model-reference_files/figure-html/plot-demo-1.png)
 
-The demo trajectory at Easter Bush’s real land-use history: flat at S_t1
-during the first (grass) segment, then bending toward crops’ equilibrium
-after the 2010 transition.
+The demo trajectory at Easter Bush’s example land-use history: flat at
+S_t1 during the first (grass) segment, then bending toward crops’
+equilibrium after the 2010 transition.
 
 ## Function reference
 
@@ -245,8 +245,13 @@ knowing about, but not part of the package’s public interface:
 
 ## A worked example
 
-Using the bundled `soc_EB` example — Easter Bush, grass until 2010 then
-cropland, with surveys in 2004, 2011, 2012 and 2023:
+Using the bundled `soc_EB` example: Easter Bush’s real soil-core
+observations from surveys in 2004, 2011, 2012 and 2023, overlaid with a
+synthetic land-use history (grass until 2010, then cropland) constructed
+to give the change model a real transition to demonstrate on — the site
+was actually grassland throughout (`soc_EB$dt_core$u` records this), so
+treat the transition itself as illustrative, not a real event at this
+site.
 
 ``` r
 
@@ -332,18 +337,18 @@ print(fit)
     Potential scale reduction factors:
 
           Point est. Upper C.I.
-    par 1       1.01       1.01
-    par 2       1.03       1.11
+    par 1       1.05       1.14
+    par 2       1.03       1.09
     par 3       1.01       1.04
-    par 4       1.00       1.01
-    par 5       1.03       1.09
-    par 6       1.01       1.04
-    par 7       1.10       1.31
-    par 8       1.05       1.17
+    par 4       1.04       1.14
+    par 5       1.02       1.04
+    par 6       1.04       1.11
+    par 7       1.01       1.01
+    par 8       1.02       1.07
 
     Multivariate psrf
 
-    1.13
+    1.08
 
 ``` r
 
@@ -387,15 +392,15 @@ summary(fit)
     ---------------------------------
     S at year 2004 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.68   12.86   12.90   12.90   12.94   13.12
+      12.69   12.85   12.89   12.89   12.93   13.11
 
     S at year 2011 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.52   12.73   12.77   12.77   12.81   12.99
+      12.59   12.72   12.76   12.76   12.79   12.97
 
     dS ( 2004 -> 2011 ):
         Min.  1st Qu.   Median     Mean  3rd Qu.     Max.
-    -0.30975 -0.16804 -0.12518 -0.12303 -0.07951  0.11680 
+    -0.29883 -0.17305 -0.13914 -0.13113 -0.09403  0.17474 
 
 ### Default `use_years`: using every survey, not just `t1`/`t2`
 
