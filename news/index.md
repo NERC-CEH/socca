@@ -1,5 +1,36 @@
 # Changelog
 
+## socca 0.4.0
+
+- **`dt_prior_stats_dSu`’s stock (`log(S)`) statistics are now derived
+  from a hierarchical mixed model**
+  (`lme4::lmer(log(rho_c) ~ z * u + (z | site_id/loc_id))`) fit across
+  all pooled raw depth observations at once, rather than per-core OLS
+  regressions pooled and re-fit with `fitdistrplus::fitdist()`. This
+  mirrors the method (not the code, and not the stock-integration
+  convention) of Levy et al. 2024e’s own analysis repo - the paper this
+  depth-profile model comes from - properly accounting for site-to-site
+  and location-to-location variability as explicit variance components
+  rather than folding everything into per-core point estimates.
+  `mean_logS`/`sd_logS` now represent a *new* site’s predictive spread
+  for that land use, not the fitted curve’s own (much tighter)
+  precision. The random-effects variance structure is shared across land
+  uses (matching the source model), so `sd_logS` comes out closely
+  similar across land uses now, unlike the old
+  independently-fit-per-land-use spreads. `beta` stays pooled, unchanged
+  in scope.
+- This changes the actual bundled prior values, not just their
+  derivation - notably, the relative ranking of land uses by estimated
+  stock changes (previously grass/rough far ahead of woods/crops; now
+  woods/rough ahead of grass, with crops lowest, matching general
+  ecological expectation better) and lines up well with the source
+  paper’s own published Figure 3. Every default-prior fit’s results are
+  affected - `soc_EB`-based vignette results updated accordingly.
+- `dt_prior_stats_dSu`’s `logS_by_u` bookkeeping columns
+  `n_cores_used`/`min_depths_used` (specific to the old per-core-depth-
+  threshold method) are replaced with `n_rows_used`/`n_groups_used`
+  (distinct `site_id`:`loc_id` combinations).
+
 ## socca 0.3.4
 
 - Fixed `data-raw/fit_priors_dSu.R`’s reference-dataset filter

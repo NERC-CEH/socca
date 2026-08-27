@@ -340,18 +340,18 @@ print(fit)
     Potential scale reduction factors:
 
           Point est. Upper C.I.
-    par 1       1.02       1.07
-    par 2       1.01       1.02
-    par 3       1.02       1.08
-    par 4       1.02       1.08
-    par 5       1.00       1.01
-    par 6       1.04       1.12
-    par 7       1.01       1.01
-    par 8       1.01       1.04
+    par 1       1.02       1.05
+    par 2       1.00       1.01
+    par 3       1.01       1.03
+    par 4       1.02       1.06
+    par 5       1.01       1.01
+    par 6       1.01       1.02
+    par 7       1.00       1.01
+    par 8       1.00       1.01
 
     Multivariate psrf
 
-    1.06
+    1.02
 
 ``` r
 
@@ -395,15 +395,15 @@ summary(fit)
     ---------------------------------
     S at year 2004 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.72   12.86   12.90   12.90   12.94   13.12
+      12.68   12.85   12.89   12.89   12.94   13.13
 
     S at year 2011 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.58   12.74   12.77   12.77   12.81   12.99
+      12.56   12.73   12.78   12.78   12.82   13.02
 
     dS ( 2004 -> 2011 ):
         Min.  1st Qu.   Median     Mean  3rd Qu.     Max.
-    -0.33001 -0.17157 -0.13773 -0.12986 -0.08882  0.06498 
+    -0.32458 -0.16501 -0.11351 -0.11306 -0.06644  0.17310 
 
 ### Default `use_years`: using every survey, not just `t1`/`t2`
 

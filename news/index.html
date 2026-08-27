@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,14 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="socca-040">socca 0.4.0<a class="anchor" aria-label="anchor" href="#socca-040"></a></h2>
+<ul><li>
+<strong><code>dt_prior_stats_dSu</code>’s stock (<code>log(S)</code>) statistics are now derived from a hierarchical mixed model</strong> (<code>lme4::lmer(log(rho_c) ~ z * u + (z | site_id/loc_id))</code>) fit across all pooled raw depth observations at once, rather than per-core OLS regressions pooled and re-fit with <code>fitdistrplus::fitdist()</code>. This mirrors the method (not the code, and not the stock-integration convention) of Levy et al. 2024e’s own analysis repo - the paper this depth-profile model comes from - properly accounting for site-to-site and location-to-location variability as explicit variance components rather than folding everything into per-core point estimates. <code>mean_logS</code>/<code>sd_logS</code> now represent a <em>new</em> site’s predictive spread for that land use, not the fitted curve’s own (much tighter) precision. The random-effects variance structure is shared across land uses (matching the source model), so <code>sd_logS</code> comes out closely similar across land uses now, unlike the old independently-fit-per-land-use spreads. <code>beta</code> stays pooled, unchanged in scope.</li>
+<li>This changes the actual bundled prior values, not just their derivation - notably, the relative ranking of land uses by estimated stock changes (previously grass/rough far ahead of woods/crops; now woods/rough ahead of grass, with crops lowest, matching general ecological expectation better) and lines up well with the source paper’s own published Figure 3. Every default-prior fit’s results are affected - <code>soc_EB</code>-based vignette results updated accordingly.</li>
+<li>
+<code>dt_prior_stats_dSu</code>’s <code>logS_by_u</code> bookkeeping columns <code>n_cores_used</code>/<code>min_depths_used</code> (specific to the old per-core-depth- threshold method) are replaced with <code>n_rows_used</code>/<code>n_groups_used</code> (distinct <code>site_id</code>:<code>loc_id</code> combinations).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.4" id="socca-034">socca 0.3.4<a class="anchor" aria-label="anchor" href="#socca-034"></a></h2>
 <ul><li>Fixed <code>data-raw/fit_priors_dSu.R</code>’s reference-dataset filter (<code>dt[site_id != "EB" &amp; year != 2023]</code>): the <code>&amp; year != 2023</code> clause was meant to additionally exclude Easter Bush’s own 2023 survey, but <code>site_id != "EB"</code> already removes every EB row - its only real effect was silently dropping the entire 10,793-row Bradley survey (41% of the whole reference dataset), since Bradley’s <code>year</code> is <code>NA</code> for every row and <code>NA != 2023</code> is <code>NA</code>, which <code>data.table</code> treats as “exclude” when filtering. The bundled <code>dt_prior_stats_dSu</code> was derived from ~13,391 of the ~24,184 available non-EB rows.</li>

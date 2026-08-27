@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -176,13 +176,13 @@ psi = 0 , prior_type = u-specific
 Potential scale reduction factors:
 
       Point est. Upper C.I.
-par 1       1.02       1.07
-par 2       1.03       1.09
-par 3       1.01       1.02
+par 1          1       1.01
+par 2          1       1.00
+par 3          1       1.01
 
 Multivariate psrf
 
-1.03</code></pre>
+1.01</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
@@ -191,7 +191,7 @@ Multivariate psrf
 ---------------------------------
 S at year 2011 :
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-  11.05   12.67   12.74   12.75   12.81   17.91 </code></pre>
+  11.66   12.69   12.74   12.74   12.78   13.53 </code></pre>
 </div>
 </div>
 <div class="cell">
@@ -226,7 +226,7 @@ S at year 2011 :
 <span>    <span class="va">soc_EB</span>,</span>
 <span>    t <span class="op">=</span> <span class="fl">2011</span>,</span>
 <span>    psi <span class="op">=</span> <span class="va">p</span>,</span>
-<span>    n_iter <span class="op">=</span> <span class="fl">20000</span></span>
+<span>    n_iter <span class="op">=</span> <span class="fl">60000</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -240,10 +240,10 @@ S at year 2011 :
 <pre><code>Index: &lt;psi&gt;
      psi sigma_S_frac
    &lt;num&gt;        &lt;num&gt;
-1:  0.00   0.02689256
-2:  0.10   0.10574917
-3:  0.19   0.18183423
-4:  0.38   0.20023508</code></pre>
+1:  0.00   0.01078482
+2:  0.10   0.16315957
+3:  0.19   0.22470602
+4:  0.38   0.29411858</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -263,7 +263,8 @@ Figure 3: Effect of the systematic uncertainty psi on the relative uncertainty 
 </div>
 </div>
 </div>
-<p>The relative uncertainty in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> increases with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>, most sharply over the first step (0 to 0.1) and with diminishing sensitivity from there. <code>gamma</code>‘s prior is truncated to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math> (a physical floor: predicted carbon fraction must stay positive), so as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math> widens, an increasing share of the nominal <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>ψ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N(0, \psi)</annotation></semantics></math> prior mass falls outside that truncation, damping its effective spread relative to naive linear scaling - a reminder that the truncation bounds aren’t just a technical safeguard, they can materially shape the posterior once <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math> gets large relative to them. The headline point still holds regardless: a single survey’s own depth data can’t distinguish a real stock difference from a systematic processing bias, so whatever <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math> is assumed, most of that uncertainty propagates into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>. This is exactly the motivation for the change model’s <code>survey_id</code>-indexed <code>gamma</code>: two <em>independent</em> surveys’ biases can partially cancel in an estimated <em>change</em>, even though neither survey can resolve its own bias alone.</p>
+<p>The relative uncertainty in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> grows substantially as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math> increases from 0. Pinning down the exact shape of that growth is harder than it looks: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>S</mi></msub><mi>/</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">\sigma_S/S</annotation></semantics></math> is itself a statistic estimated from a finite posterior sample, and at the largest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math> swept here the posterior is wide enough (spanning a real stock difference and a large assumed bias, which the depth data alone can’t tell apart - see below) that this quick sweep’s own MCMC noise can rival the differences between neighbouring <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math> values, even at tens of thousands of iterations. Treat the figure as showing the real, substantial <em>scale</em> of the effect rather than a precisely-shaped curve.</p>
+<p>The headline point doesn’t depend on that shape: a single survey’s own depth data can’t distinguish a real stock difference from a systematic processing bias, so whatever <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math> is assumed, most of that uncertainty propagates into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>. This is exactly the motivation for the change model’s <code>survey_id</code>-indexed <code>gamma</code>: two <em>independent</em> surveys’ biases can partially cancel in an estimated <em>change</em>, even though neither survey can resolve its own bias alone.</p>
 </section><section class="level2 unnumbered"><h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">

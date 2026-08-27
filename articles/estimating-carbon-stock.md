@@ -179,13 +179,13 @@ print(fit)
     Potential scale reduction factors:
 
           Point est. Upper C.I.
-    par 1       1.02       1.07
-    par 2       1.03       1.09
-    par 3       1.01       1.02
+    par 1          1       1.01
+    par 2          1       1.00
+    par 3          1       1.01
 
     Multivariate psrf
 
-    1.03
+    1.01
 
 ``` r
 
@@ -196,7 +196,7 @@ summary(fit)
     ---------------------------------
     S at year 2011 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      11.05   12.67   12.74   12.75   12.81   17.91 
+      11.66   12.69   12.74   12.74   12.78   13.53 
 
 ``` r
 
@@ -233,7 +233,7 @@ for (p in v_psi[-1]) {
     soc_EB,
     t = 2011,
     psi = p,
-    n_iter = 20000
+    n_iter = 60000
   )
 }
 
@@ -248,10 +248,10 @@ dt_sigma_S_psi[] # `:=` inside the loop above suppresses the next auto-print
     Index: <psi>
          psi sigma_S_frac
        <num>        <num>
-    1:  0.00   0.02689256
-    2:  0.10   0.10574917
-    3:  0.19   0.18183423
-    4:  0.38   0.20023508
+    1:  0.00   0.01078482
+    2:  0.10   0.16315957
+    3:  0.19   0.22470602
+    4:  0.38   0.29411858
 
 ``` r
 
@@ -266,21 +266,24 @@ p
 Figure 3: Effect of the systematic uncertainty psi on the relative
 uncertainty in the estimated carbon stock.
 
-The relative uncertainty in $`S`$ increases with $`\psi`$, most sharply
-over the first step (0 to 0.1) and with diminishing sensitivity from
-there. `gamma`‘s prior is truncated to $`[-1, 1]`$ (a physical floor:
-predicted carbon fraction must stay positive), so as $`\psi`$ widens, an
-increasing share of the nominal $`N(0, \psi)`$ prior mass falls outside
-that truncation, damping its effective spread relative to naive linear
-scaling - a reminder that the truncation bounds aren’t just a technical
-safeguard, they can materially shape the posterior once $`\psi`$ gets
-large relative to them. The headline point still holds regardless: a
-single survey’s own depth data can’t distinguish a real stock difference
-from a systematic processing bias, so whatever $`\psi`$ is assumed, most
-of that uncertainty propagates into $`S`$. This is exactly the
-motivation for the change model’s `survey_id`-indexed `gamma`: two
-*independent* surveys’ biases can partially cancel in an estimated
-*change*, even though neither survey can resolve its own bias alone.
+The relative uncertainty in $`S`$ grows substantially as $`\psi`$
+increases from 0. Pinning down the exact shape of that growth is harder
+than it looks: $`\sigma_S/S`$ is itself a statistic estimated from a
+finite posterior sample, and at the largest $`\psi`$ swept here the
+posterior is wide enough (spanning a real stock difference and a large
+assumed bias, which the depth data alone can’t tell apart - see below)
+that this quick sweep’s own MCMC noise can rival the differences between
+neighbouring $`\psi`$ values, even at tens of thousands of iterations.
+Treat the figure as showing the real, substantial *scale* of the effect
+rather than a precisely-shaped curve.
+
+The headline point doesn’t depend on that shape: a single survey’s own
+depth data can’t distinguish a real stock difference from a systematic
+processing bias, so whatever $`\psi`$ is assumed, most of that
+uncertainty propagates into $`S`$. This is exactly the motivation for
+the change model’s `survey_id`-indexed `gamma`: two *independent*
+surveys’ biases can partially cancel in an estimated *change*, even
+though neither survey can resolve its own bias alone.
 
 ## References
 
