@@ -1,0 +1,228 @@
+---
+title: "Building a socca object from raw data"
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Building a socca object from raw data}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  cache: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(socca)
+library(data.table)
+library(ggplot2)
+library(latex2exp)
+set.seed(586)
+```
+
+## Purpose of this page
+
+The other vignettes all start from `soc_EB`, an already-built `socca` object for Easter Bush. This page instead shows how such an object gets built in the first place - starting from a flat table of raw survey observations and working through to a fitted carbon stock estimate, across four real sites chosen to show different ways that step can go. For the statistical model behind `estimate_carbon_stock()` itself, see `vignette("estimating-carbon-stock")`, which this page builds directly on rather than repeating.
+
+"Raw" here means the flat table produced by the wider `soccatoa_stats` project's own data-processing pipeline - one row per depth interval per core, before any of it has been organised into the shape `socca()` expects - not literally unprocessed field or lab data.
+
+## The raw data shape
+
+`dt_soilc_examples` is a small slice of that flat table, covering four real sites:
+
+```{r show-raw-summary}
+dt_soilc_examples[, .N, by = .(survey, site_id, loc_id, u)]
+```
+
+Zooming in on a single core makes the shape concrete - here are all the depth intervals measured in GREEN's first core:
+
+```{r show-raw-one-core}
+core1 <- dt_soilc_examples[site_id == "GREEN", core_id][1]
+dt_soilc_examples[site_id == "GREEN" & core_id == core1]
+```
+
+Every row is one depth interval measured in one soil core. Some columns describe that one interval (`z`, `d`, `rho_fe`, `rho_c`, `f_obs`); some describe the whole core it came from (`core_id`, `year`, `land_use`, `u`) and are repeated on every one of that core's rows; others describe the whole site (`site_id`, `site`, `lon`, `lat`) and are repeated across every row the site contributes. `socca()` doesn't take this shape directly - it wants that same information split into three separate tables, one at each level of detail, so a site's name and coordinates aren't stored over and over once per depth interval.
+
+## A small helper to reshape one site's data
+
+The steps are the same for every site, so it's worth writing once: filter down to one site (and, where needed, one sampling location within it), then pull out the three tables `socca()` expects.
+
+```{r split-helper}
+split_one_site <- function(dt, this_site_id, this_loc_id = NULL, this_survey = NULL) {
+  if (!is.null(this_survey)) {
+    dt <- dt[survey == this_survey]
+  }
+  dt <- dt[site_id == this_site_id]
+  if (!is.null(this_loc_id)) {
+    dt <- dt[loc_id == this_loc_id]
+  }
+
+  dt_obs <- dt[,
+    list(core_id, i, z, d, rho_fe, rho_c, f_obs, s_fei, S_fez, s_ci, S_cz, z2)
+  ]
+  dt_core <- unique(
+    dt[, list(core_id, year, land_use, land_use_sub, u, loc_id)],
+    by = "core_id"
+  )
+  dt_site <- unique(
+    dt[, list(site_id, site, study = survey, region, lon, lat)],
+    by = "site_id"
+  )[1]
+
+  list(dt_obs = dt_obs, dt_core = dt_core, dt_site = dt_site)
+}
+```
+
+One renaming detail matters here: the raw table's `survey` column (which study a site came from) becomes `study` in `dt_site` - that's the column name `socca()` actually expects, not a stylistic choice. l_chimney`this_survey` is an extra filter beyond what a single site normally needs; the first example below explains why it's there.
+
+## Chimney Meadows: the simplest case
+
+Chimney Meadows is a single-visit grassland site from the Ward study, sampled in 2010: one location, one land use, three cores. Its own site identifier is just the short code `"22"` - and short codes like this aren't always unique across different studies pooled into one table. The same code happens to also identify an unrelated site from a different study here, so this one needs identifying by study as well as by code:
+
+```{r chimney-split}
+#| warning: true
+l_chimney <- split_one_site(dt_soilc_examples, "22", this_survey = "Ward")
+soc_chimney <- socca(l_chimney$dt_obs, l_chimney$dt_core, l_chimney$dt_site)
+```
+
+Two warnings appear, and both are expected: this raw table carries no land-use-change history for any of these sites (`dt_landuse`), and no record of field/lab methodology (`dt_methods`) - `socca()` flags their absence as a completeness note, not a problem to fix. Neither is needed for a single-point-in-time estimate; they matter for the change model instead (see `vignette("estimating-change")`).
+
+```{r chimney-print}
+print(soc_chimney)
+```
+
+Fitting uses the `BayesianTools` package [@Hartig2017] and the DREAM sampler [@terBraak2008], exactly as in `vignette("estimating-carbon-stock")`:
+
+```{r chimney-fit}
+#| cache: true
+set.seed(586)
+fit_chimney <- estimate_carbon_stock(soc_chimney, t = 2010, psi = 0, n_iter = 6000)
+print(fit_chimney)
+summary(fit_chimney)
+```
+
+```{r chimney-depth}
+#| fig-cap: "Sampled fitted lines against Chimney Meadows' observed depth profile."
+plot(fit_chimney, type = "trace")
+plot(fit_chimney, type = "posterior")
+plot(fit_chimney, type = "depth")
+```
+
+## GREEN: checking before you trust it
+
+GREEN is a cropland site from the ELUM study, surveyed in 2012, with two sampling locations. Before filtering by `site_id` alone, it's worth checking what land use each location actually records:
+
+```{r green-inspect}
+unique(dt_soilc_examples[site_id == "GREEN", .(loc_id, u)])
+```
+
+Both locations agree - crops - so `site_id` alone is safe here. That's confirmed by checking, not assumed:
+
+```{r green-fit}
+#| cache: true
+l_green <- split_one_site(dt_soilc_examples, "GREEN")
+soc_green <- suppressWarnings(
+  socca(l_green$dt_obs, l_green$dt_core, l_green$dt_site)
+)
+
+set.seed(586)
+fit_green <- estimate_carbon_stock(soc_green, t = 2012, psi = 0, n_iter = 6000)
+summary(fit_green)
+plot(fit_green, type = "trace")
+plot(fit_green, type = "posterior")
+plot(fit_green, type = "depth")
+```
+
+(The same two completeness warnings fire here as at Chimney Meadows - suppressed from here on now that they've been explained once.)
+
+## E. Drayton: when one site_id isn't one place
+
+The same check tells a different story at E. Drayton:
+
+```{r edrayton-inspect}
+unique(dt_soilc_examples[site_id == "E. Drayton", .(loc_id, u)])
+```
+
+One `site_id` here covers five separate locations spanning three different land uses. That's real - different experimental plots at the same broad site, not a data error - but it means `site_id` alone isn't enough to isolate a single land use. Filtering to one location fixes it:
+
+```{r edrayton-fit}
+#| cache: true
+l_edrayton <- split_one_site(
+  dt_soilc_examples,
+  "E. Drayton",
+  this_loc_id = "E_Drayton_3"
+)
+soc_edrayton <- suppressWarnings(
+  socca(l_edrayton$dt_obs, l_edrayton$dt_core, l_edrayton$dt_site)
+)
+
+set.seed(586)
+fit_edrayton <- estimate_carbon_stock(soc_edrayton, t = 2012, psi = 0, n_iter = 6000)
+summary(fit_edrayton)
+plot(fit_edrayton, type = "trace")
+plot(fit_edrayton, type = "posterior")
+plot(fit_edrayton, type = "depth")
+```
+
+Skipping that filtering step wouldn't go unnoticed: `estimate_carbon_stock()` checks that every core contributing to a fitted year shares one land use, and stops with an error naming the land uses involved ("more than one land use across cores...") rather than silently mixing them.
+
+## Aber: the same lesson, a different site
+
+Aber shows the same pattern on a smaller scale - two locations, two land uses:
+
+```{r aber-inspect}
+unique(dt_soilc_examples[site_id == "Aber", .(loc_id, u)])
+```
+
+The fix is the same one used for E. Drayton:
+
+```{r aber-fit}
+#| cache: true
+l_aber <- split_one_site(dt_soilc_examples, "Aber", this_loc_id = "Aber_24C")
+soc_aber <- suppressWarnings(
+  socca(l_aber$dt_obs, l_aber$dt_core, l_aber$dt_site)
+)
+
+set.seed(586)
+fit_aber <- estimate_carbon_stock(soc_aber, t = 2012, psi = 0, n_iter = 6000)
+summary(fit_aber)
+plot(fit_aber, type = "trace")
+plot(fit_aber, type = "posterior")
+plot(fit_aber, type = "depth")
+```
+
+## Comparing the estimates
+
+Putting all four estimates side by side:
+
+```{r compare-table}
+dt_compare <- data.table(
+  site = c("Chimney Meadows", "GREEN", "E. Drayton", "Aber"),
+  u = c("grass", "crops", "woods", "grass"),
+  S = c(
+    mean(exp(fit_chimney$dt_mcmc$log_S)),
+    mean(exp(fit_green$dt_mcmc$log_S)),
+    mean(exp(fit_edrayton$dt_mcmc$log_S)),
+    mean(exp(fit_aber$dt_mcmc$log_S))
+  ),
+  sd_S = c(
+    sd(exp(fit_chimney$dt_mcmc$log_S)),
+    sd(exp(fit_green$dt_mcmc$log_S)),
+    sd(exp(fit_edrayton$dt_mcmc$log_S)),
+    sd(exp(fit_aber$dt_mcmc$log_S))
+  )
+)
+dt_compare[]
+```
+
+```{r compare-plot}
+#| fig-cap: "Estimated carbon stock (mean +/- sd) across the four example sites."
+p <- ggplot(dt_compare, aes(x = reorder(site, S), y = S, colour = u))
+p <- p + geom_pointrange(aes(ymin = S - sd_S, ymax = S + sd_S))
+p <- p + coord_flip()
+p <- p + xlab(NULL) + ylab(TeX("Estimated carbon stock, $S$ (kg C/m^2)"))
+p
+```
+
+These four land uses aren't a coincidence-free comparison of carbon stock by land use, though - each estimate comes from a single site in a single year, not a designed comparison. All four are also single-year snapshots: none of these sites has a second survey in this dataset, so there's no change to estimate here. For that, see `vignette("estimating-change")`, which picks up from exactly this kind of object.
+
+## References

@@ -1,3 +1,21 @@
+# socca 0.4.1
+
+* Added a new vignette, "Building a socca object from raw data"
+  (`vignettes/building-a-socca-object.qmd`), showing how a `socca` object
+  actually gets built from a flat, one-row-per-depth-interval reference
+  table - splitting it into the `dt_obs`/`dt_core`/`dt_site` shape
+  `socca()` expects, then calling `estimate_carbon_stock()` - worked
+  across four real sites (Chimney Meadows, GREEN, E. Drayton, Aber)
+  chosen to go from the simplest possible case to real structural
+  messiness (a `site_id` spanning several sampling locations with
+  different land uses), every example kept single-land-use throughout.
+* Added `dt_soilc_examples`, a new bundled dataset (four real sites'
+  worth of raw rows from `data-raw/dt_soilc.rds`, itself not bundled) so
+  the new vignette's raw-data examples work both under
+  `devtools::check()` and for an end user after `library(socca)` -
+  `data-raw/dt_soilc.rds` isn't reachable at vignette-build time (see
+  `data-raw/dt_soilc_examples.R`).
+
 # socca 0.4.0
 
 * **`dt_prior_stats_dSu`'s stock (`log(S)`) statistics are now derived
