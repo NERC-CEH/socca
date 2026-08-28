@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,7 +18,8 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/dSu-model-reference.html">The dSu model: code reference</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/building-a-socca-object.html">Building a socca object from raw data</a></li>
+    <li><a class="dropdown-item" href="../articles/dSu-model-reference.html">The dSu model: code reference</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-carbon-stock.html">Estimating carbon stock at a single point in time</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-change.html">Estimating change in soil organic carbon stock</a></li>
   </ul></li>
@@ -37,6 +38,11 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.1" id="socca-041">socca 0.4.1<a class="anchor" aria-label="anchor" href="#socca-041"></a></h2>
+<ul><li>Added a new vignette, “Building a socca object from raw data” (<code>vignettes/building-a-socca-object.qmd</code>), showing how a <code>socca</code> object actually gets built from a flat, one-row-per-depth-interval reference table - splitting it into the <code>dt_obs</code>/<code>dt_core</code>/<code>dt_site</code> shape <code><a href="../reference/socca.html">socca()</a></code> expects, then calling <code><a href="../reference/estimate_carbon_stock.html">estimate_carbon_stock()</a></code> - worked across four real sites (Chimney Meadows, GREEN, E. Drayton, Aber) chosen to go from the simplest possible case to real structural messiness (a <code>site_id</code> spanning several sampling locations with different land uses), every example kept single-land-use throughout.</li>
+<li>Added <code>dt_soilc_examples</code>, a new bundled dataset (four real sites’ worth of raw rows from <code>data-raw/dt_soilc.rds</code>, itself not bundled) so the new vignette’s raw-data examples work both under <code>devtools::check()</code> and for an end user after <code><a href="https://nerc-ceh.github.io/socca/">library(socca)</a></code> - <code>data-raw/dt_soilc.rds</code> isn’t reachable at vignette-build time (see <code>data-raw/dt_soilc_examples.R</code>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="socca-040">socca 0.4.0<a class="anchor" aria-label="anchor" href="#socca-040"></a></h2>
 <ul><li>

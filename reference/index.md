@@ -5,6 +5,11 @@
 - [`dt_prior_stats_dSu`](https://nerc-ceh.github.io/socca/reference/dt_prior_stats_dSu.md)
   : Pre-computed stock-prior statistics by canonical land use
 
+- [`dt_soilc_examples`](https://nerc-ceh.github.io/socca/reference/dt_soilc_examples.md)
+  :
+
+  Raw multi-site example data for building `socca` objects
+
 - [`estimate_baseline_carbon_stock()`](https://nerc-ceh.github.io/socca/reference/estimate_baseline_carbon_stock.md)
   : Estimate carbon stock at the first survey
 
