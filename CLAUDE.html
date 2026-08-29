@@ -49,6 +49,23 @@
 <code>devtools::test()</code>, then <code>devtools::check()</code> — expect 0 errors, 0 warnings. A “checking for future file timestamps … NOTE / unable to verify current time” is a known, benign network-flakiness false positive (an external time-check call <code>R CMD check</code> makes), not a real issue — safe to ignore, not worth chasing.</li>
 </ol></div>
 <div class="section level2">
+<h2 id="naming-conventions">Naming conventions<a class="anchor" aria-label="anchor" href="#naming-conventions"></a></h2>
+<p>Variables use Hungarian-notation prefixes indicating their type/role, applied throughout <code>R/</code> - use one of these (or a similarly descriptive type-indicating prefix) for any new variable, rather than a generic name:</p>
+<ul><li>
+<code>dt_</code> — a data.table/data.frame (<code>dt_core</code>, <code>dt_landuse</code>, <code>dt_obs</code>)</li>
+<li>
+<code>v_</code> — a vector (<code>v_year</code>, <code>v_names_p</code>, <code>v_i_u</code>)</li>
+<li>
+<code>m_</code> — a matrix (<code>m_S</code>, <code>m_logS_eq_u</code>)</li>
+<li>
+<code>n_</code> — a scalar count (<code>n_years</code>, <code>n_draws</code>, <code>n_u</code>)</li>
+<li>
+<code>l_</code> — a list, especially one being unpacked (<code>l_chimney</code>, <code>l_eb</code>) — not a generic name like <code>parts</code>
+</li>
+<li>
+<code>this_</code> — a scalar filter/selector argument to a function (<code>this_site_id</code>, <code>this_group_id</code>)</li>
+</ul></div>
+<div class="section level2">
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a></h2>
 <p>Any code that runs MCMC fitting (vignettes, tests) should <code>set.seed(586)</code> — the established convention throughout this project. Without it, results (and anything narrated about them) can shift on every re-render.</p>
 </div>
