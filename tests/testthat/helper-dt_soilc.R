@@ -1,13 +1,12 @@
-# Splits the flat, one-row-per-depth-interval `dt_soilc` table (as
-# currently produced by soccatoa_stats) into the dt_obs/dt_core/dt_site
-# shape a single-site `socca` object expects, for one site_id. Test-only
-# convenience, not a real ingestion pipeline: real dt_soilc data has some
-# genuine inconsistency in the site-level columns for a handful of
-# site_ids (mostly GPS jitter, but a few real site/region mismatches) and
-# a handful of core_ids - "take the first row" exercises the constructor
-# against realistic data, it isn't a claim that it resolves those
-# conflicts correctly. dt_landuse isn't derivable from dt_soilc at all
-# (it has no land-use-change history) - callers supply it separately.
+# Splits the flat, one-row-per-depth-interval dt_soilc_clean table (see
+# data-raw/clean_dt_soilc.R) into the dt_obs/dt_core/dt_site shape a
+# single-site `socca` object expects, for one site_id. Test-only
+# convenience, not a real ingestion pipeline: even in the cleaned data,
+# a site_id can still have real (benign) per-core GPS jitter in its
+# lon/lat - "take the first row" exercises the constructor against
+# realistic data, it isn't a claim that it resolves that. dt_landuse
+# isn't derivable from dt_soilc at all (it has no land-use-change
+# history) - callers supply it separately.
 #
 # `this_loc_id`: optional further filter to one `loc_id` within the site.
 # A `site_id` here is often a coarser grouping than one homogeneous
@@ -31,7 +30,7 @@ split_dt_soilc_one_site <- function(dt, this_site_id, this_loc_id = NULL) {
   )
 
   dt_site <- unique(
-    dt[, list(site_id, site, study = survey, region, lon, lat)],
+    dt[, list(site_id, site, study, region, lon, lat)],
     by = "site_id"
   )[1]
 

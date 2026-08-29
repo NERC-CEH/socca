@@ -14,7 +14,7 @@ A \code{\link[=socca]{socca()}} object.
 soc_EB
 }
 \description{
-Easter Bush's real observations from \code{data-raw/dt_soilc.rds}, with a
+Easter Bush's real observations from \code{data-raw/dt_soilc_clean.rds}, with a
 hand-built land-use history matching what \code{soccatoa_stats}'s
 \code{estimating_change.qmd} has long used (grass until 2010, crops after).
 Used by tests and examples in place of re-deriving a \code{socca} object
