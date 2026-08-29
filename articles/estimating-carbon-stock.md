@@ -179,13 +179,13 @@ print(fit)
     Potential scale reduction factors:
 
           Point est. Upper C.I.
-    par 1          1       1.01
-    par 2          1       1.00
-    par 3          1       1.01
+    par 1       1.01       1.03
+    par 2       1.01       1.04
+    par 3       1.02       1.06
 
     Multivariate psrf
 
-    1.01
+    1.03
 
 ``` r
 
@@ -196,7 +196,7 @@ summary(fit)
     ---------------------------------
     S at year 2011 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      11.66   12.69   12.74   12.74   12.78   13.53 
+      10.19   12.65   12.72   12.70   12.77   13.26 
 
 ``` r
 
@@ -248,10 +248,10 @@ dt_sigma_S_psi[] # `:=` inside the loop above suppresses the next auto-print
     Index: <psi>
          psi sigma_S_frac
        <num>        <num>
-    1:  0.00   0.01078482
-    2:  0.10   0.16315957
-    3:  0.19   0.22470602
-    4:  0.38   0.29411858
+    1:  0.00   0.01176497
+    2:  0.10   0.13160044
+    3:  0.19   0.20018522
+    4:  0.38   0.53276768
 
 ``` r
 

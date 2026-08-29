@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,49 +81,54 @@
 <section class="level2"><h2 id="purpose-of-this-page">Purpose of this page<a class="anchor" aria-label="anchor" href="#purpose-of-this-page"></a>
 </h2>
 <p>The other vignettes all start from <code>soc_EB</code>, an already-built <code>socca</code> object for Easter Bush. This page instead shows how such an object gets built in the first place - starting from a flat table of raw survey observations and working through to a fitted carbon stock estimate, across four real sites chosen to show different ways that step can go. For the statistical model behind <code><a href="../reference/estimate_carbon_stock.html">estimate_carbon_stock()</a></code> itself, see <code><a href="../articles/estimating-carbon-stock.html">vignette("estimating-carbon-stock")</a></code>, which this page builds directly on rather than repeating.</p>
-<p>“Raw” here means the flat table produced by the wider <code>soccatoa_stats</code> project’s own data-processing pipeline - one row per depth interval per core, before any of it has been organised into the shape <code><a href="../reference/socca.html">socca()</a></code> expects - not literally unprocessed field or lab data.</p>
+<p>“Raw” here means the flat table produced by the wider <code>soccatoa_stats</code> project’s own data-processing pipeline, then run through <code>socca</code>’s own data-hygiene pass (<code>data-raw/clean_dt_soilc.R</code> - deduplicated, with globally unique site/location identifiers) - one row per depth interval per core, before any of it has been organised into the shape <code><a href="../reference/socca.html">socca()</a></code> expects, but not literally unprocessed field or lab data.</p>
 </section><section class="level2"><h2 id="the-raw-data-shape">The raw data shape<a class="anchor" aria-label="anchor" href="#the-raw-data-shape"></a>
 </h2>
 <p><code>dt_soilc_examples</code> is a small slice of that flat table, covering four real sites:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dt_soilc_examples</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">survey</span>, <span class="va">site_id</span>, <span class="va">loc_id</span>, <span class="va">u</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">dt_soilc_examples</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">study</span>, <span class="va">site_id</span>, <span class="va">loc_id</span>, <span class="va">u</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    survey    site_id         loc_id      u     N
-    &lt;char&gt;     &lt;char&gt;         &lt;char&gt; &lt;char&gt; &lt;int&gt;
- 1:   ELUM       Aber       Aber_24C  grass     9
- 2:   ELUM       Aber        Aber_24  crops     9
- 3:   ELUM E. Drayton    E_Drayton_3  woods     9
- 4:   ELUM E. Drayton E_Drayton_3_4c  crops     9
- 5:   ELUM E. Drayton    E_Drayton_4  woods     9
- 6:   ELUM E. Drayton   E_Drayton_5C  grass     9
- 7:   ELUM E. Drayton    E_Drayton_5  woods     9
- 8:   ELUM      GREEN      GREEN_13C  crops     9
- 9:   ELUM      GREEN       GREEN_13  crops     9
-10:   Ward         22              8  grass    15</code></pre>
+<pre><code>     study         site_id                         loc_id      u     N
+    &lt;char&gt;          &lt;char&gt;                         &lt;char&gt; &lt;char&gt; &lt;int&gt;
+ 1:   Ward         Ward_22                      Ward_22_8  grass    15
+ 2:   ELUM       ELUM_Aber             ELUM_Aber_Aber_24C  grass     9
+ 3:   ELUM       ELUM_Aber              ELUM_Aber_Aber_24  crops     9
+ 4:   ELUM ELUM_E._Drayton    ELUM_E._Drayton_E_Drayton_3  woods     9
+ 5:   ELUM ELUM_E._Drayton ELUM_E._Drayton_E_Drayton_3_4c  crops     9
+ 6:   ELUM ELUM_E._Drayton    ELUM_E._Drayton_E_Drayton_4  woods     9
+ 7:   ELUM ELUM_E._Drayton   ELUM_E._Drayton_E_Drayton_5C  grass     9
+ 8:   ELUM ELUM_E._Drayton    ELUM_E._Drayton_E_Drayton_5  woods     9
+ 9:   ELUM      ELUM_GREEN           ELUM_GREEN_GREEN_13C  crops     9
+10:   ELUM      ELUM_GREEN            ELUM_GREEN_GREEN_13  crops     9</code></pre>
 </div>
 </div>
 <p>Zooming in on a single core makes the shape concrete - here are all the depth intervals measured in GREEN’s first core:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">core1</span> <span class="op">&lt;-</span> <span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"GREEN"</span>, <span class="va">core_id</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"GREEN"</span> <span class="op">&amp;</span> <span class="va">core_id</span> <span class="op">==</span> <span class="va">core1</span><span class="op">]</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">core1</span> <span class="op">&lt;-</span> <span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"ELUM_GREEN"</span>, <span class="va">core_id</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"ELUM_GREEN"</span> <span class="op">&amp;</span> <span class="va">core_id</span> <span class="op">==</span> <span class="va">core1</span><span class="op">]</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>   region survey   site site_id      lon      lat  year land_use land_use_sub
-   &lt;char&gt; &lt;char&gt; &lt;char&gt;  &lt;char&gt;    &lt;num&gt;    &lt;num&gt; &lt;int&gt;   &lt;char&gt;       &lt;char&gt;
-1:     en   ELUM  GREEN   GREEN -0.50477 53.40974  2012    crops       Arable
-2:     en   ELUM  GREEN   GREEN -0.50477 53.40974  2012    crops       Arable
-3:     en   ELUM  GREEN   GREEN -0.50477 53.40974  2012    crops       Arable
-      loc_id     core_id     z     d   rho_fe     rho_c     f_obs    s_fei
-      &lt;char&gt;      &lt;char&gt; &lt;num&gt; &lt;num&gt;    &lt;num&gt;     &lt;num&gt;     &lt;num&gt;    &lt;num&gt;
-1: GREEN_13C GREEN_13C_1  0.15   0.3 1058.836 22.465321 0.0212170 317.6508
-2: GREEN_13C GREEN_13C_1  0.40   0.2 1730.912 10.772848 0.0062238 346.1823
-3: GREEN_13C GREEN_13C_1  0.75   0.5 1361.773  6.442821 0.0047312 680.8866
-       S_fez     s_ci      S_cz     i      u    z2
-       &lt;num&gt;    &lt;num&gt;     &lt;num&gt; &lt;int&gt; &lt;char&gt; &lt;num&gt;
-1:  317.6508 6.833138  6.833138     1  crops   0.3
-2:  663.8331 2.172667  9.005804     2  crops   0.5
-3: 1344.7197 3.271771 12.277575     3  crops   1.0</code></pre>
+<pre><code>   region  study   site    site_id      lon      lat  year land_use
+   &lt;char&gt; &lt;char&gt; &lt;char&gt;     &lt;char&gt;    &lt;num&gt;    &lt;num&gt; &lt;int&gt;   &lt;char&gt;
+1:     en   ELUM  GREEN ELUM_GREEN -0.50477 53.40974  2012    crops
+2:     en   ELUM  GREEN ELUM_GREEN -0.50477 53.40974  2012    crops
+3:     en   ELUM  GREEN ELUM_GREEN -0.50477 53.40974  2012    crops
+   land_use_sub               loc_id     core_id     z     d   rho_fe     rho_c
+         &lt;char&gt;               &lt;char&gt;      &lt;char&gt; &lt;num&gt; &lt;num&gt;    &lt;num&gt;     &lt;num&gt;
+1:       Arable ELUM_GREEN_GREEN_13C GREEN_13C_1  0.15   0.3 1058.836 22.465321
+2:       Arable ELUM_GREEN_GREEN_13C GREEN_13C_1  0.40   0.2 1730.912 10.772848
+3:       Arable ELUM_GREEN_GREEN_13C GREEN_13C_1  0.75   0.5 1361.773  6.442821
+       f_obs    s_fei     S_fez     s_ci      S_cz     i      u    z2
+       &lt;num&gt;    &lt;num&gt;     &lt;num&gt;    &lt;num&gt;     &lt;num&gt; &lt;int&gt; &lt;char&gt; &lt;num&gt;
+1: 0.0212170 317.6508  317.6508 6.739596  6.739596     1  crops   0.3
+2: 0.0062238 346.1823  663.8331 2.154570  8.894166     2  crops   0.5
+3: 0.0047312 680.8866 1344.7197 3.221411 12.115577     3  crops   1.0
+   land_use_sub_flag         group_id core_type
+              &lt;lgcl&gt;           &lt;char&gt;    &lt;char&gt;
+1:             FALSE ELUM_GREEN_crops      core
+2:             FALSE ELUM_GREEN_crops      core
+3:             FALSE ELUM_GREEN_crops      core</code></pre>
 </div>
 </div>
 <p>Every row is one depth interval measured in one soil core. Some columns describe that one interval (<code>z</code>, <code>d</code>, <code>rho_fe</code>, <code>rho_c</code>, <code>f_obs</code>); some describe the whole core it came from (<code>core_id</code>, <code>year</code>, <code>land_use</code>, <code>u</code>) and are repeated on every one of that core’s rows; others describe the whole site (<code>site_id</code>, <code>site</code>, <code>lon</code>, <code>lat</code>) and are repeated across every row the site contributes. <code><a href="../reference/socca.html">socca()</a></code> doesn’t take this shape directly - it wants that same information split into three separate tables, one at each level of detail, so a site’s name and coordinates aren’t stored over and over once per depth interval.</p>
@@ -132,11 +137,18 @@
 <p>The steps are the same for every site, so it’s worth writing once: filter down to one site (and, where needed, one sampling location within it), then pull out the three tables <code><a href="../reference/socca.html">socca()</a></code> expects.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">split_one_site</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dt</span>, <span class="va">this_site_id</span>, <span class="va">this_loc_id</span> <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">this_survey</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">this_survey</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">dt</span> <span class="op">&lt;-</span> <span class="va">dt</span><span class="op">[</span><span class="va">survey</span> <span class="op">==</span> <span class="va">this_survey</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">split_one_site</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span></span>
+<span>  <span class="va">dt</span>,</span>
+<span>  <span class="va">this_site_id</span> <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">this_loc_id</span> <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">this_group_id</span> <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">this_site_id</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">dt</span> <span class="op">&lt;-</span> <span class="va">dt</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="va">this_site_id</span><span class="op">]</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">dt</span> <span class="op">&lt;-</span> <span class="va">dt</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="va">this_site_id</span><span class="op">]</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">this_group_id</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">dt</span> <span class="op">&lt;-</span> <span class="va">dt</span><span class="op">[</span><span class="va">group_id</span> <span class="op">==</span> <span class="va">this_group_id</span><span class="op">]</span></span>
+<span>  <span class="op">}</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">this_loc_id</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">dt</span> <span class="op">&lt;-</span> <span class="va">dt</span><span class="op">[</span><span class="va">loc_id</span> <span class="op">==</span> <span class="va">this_loc_id</span><span class="op">]</span></span>
 <span>  <span class="op">}</span></span>
@@ -149,20 +161,20 @@
 <span>    by <span class="op">=</span> <span class="st">"core_id"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">dt_site</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span></span>
-<span>    <span class="va">dt</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">site_id</span>, <span class="va">site</span>, study <span class="op">=</span> <span class="va">survey</span>, <span class="va">region</span>, <span class="va">lon</span>, <span class="va">lat</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    <span class="va">dt</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">site_id</span>, <span class="va">site</span>, <span class="va">study</span>, <span class="va">region</span>, <span class="va">lon</span>, <span class="va">lat</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    by <span class="op">=</span> <span class="st">"site_id"</span></span>
 <span>  <span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>dt_obs <span class="op">=</span> <span class="va">dt_obs</span>, dt_core <span class="op">=</span> <span class="va">dt_core</span>, dt_site <span class="op">=</span> <span class="va">dt_site</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
-<p>One renaming detail matters here: the raw table’s <code>survey</code> column (which study a site came from) becomes <code>study</code> in <code>dt_site</code> - that’s the column name <code><a href="../reference/socca.html">socca()</a></code> actually expects, not a stylistic choice. l_chimney<code>this_survey</code> is an extra filter beyond what a single site normally needs; the first example below explains why it’s there.</p>
+<p>Three things about these columns are worth flagging before diving in. First, the raw table’s own source column (which study a site came from) is already named <code>study</code> here - that’s the column name <code><a href="../reference/socca.html">socca()</a></code> actually expects, not a stylistic choice. Second, <code>site_id</code>/<code>loc_id</code> are already qualified by study (<code>"Ward_22"</code>, not the bare code <code>"22"</code> a fieldworker would have recorded) - short site/location codes on their own aren’t always unique across different studies pooled into one table, and this data-hygiene pass resolves that once, for every consumer, rather than leaving it as something to check by hand each time. Third, a <code>group_id</code> column identifies every (site, land use) combination directly - it’s <code>site_id</code> plus land use, so it already spans however many <code>loc_id</code>s share that land use at a site, whether that’s one or several. <code>split_one_site()</code>’s <code>this_group_id</code> argument filters to it; <code>this_loc_id</code> narrows further still, to one specific location, on the rarer occasion that’s what’s wanted instead of the pooled group.</p>
 </section><section class="level2"><h2 id="chimney-meadows-the-simplest-case">Chimney Meadows: the simplest case<a class="anchor" aria-label="anchor" href="#chimney-meadows-the-simplest-case"></a>
 </h2>
-<p>Chimney Meadows is a single-visit grassland site from the Ward study, sampled in 2010: one location, one land use, three cores. Its own site identifier is just the short code <code>"22"</code> - and short codes like this aren’t always unique across different studies pooled into one table. The same code happens to also identify an unrelated site from a different study here, so this one needs identifying by study as well as by code:</p>
+<p>Chimney Meadows is a single-visit grassland site from the Ward study, sampled in 2010: one location, one land use, three cores - the simplest case there is:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">l_chimney</span> <span class="op">&lt;-</span> <span class="fu">split_one_site</span><span class="op">(</span><span class="va">dt_soilc_examples</span>, <span class="st">"22"</span>, this_survey <span class="op">=</span> <span class="st">"Ward"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">l_chimney</span> <span class="op">&lt;-</span> <span class="fu">split_one_site</span><span class="op">(</span><span class="va">dt_soilc_examples</span>, <span class="st">"Ward_22"</span><span class="op">)</span></span>
 <span><span class="va">soc_chimney</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/socca.html">socca</a></span><span class="op">(</span><span class="va">l_chimney</span><span class="op">$</span><span class="va">dt_obs</span>, <span class="va">l_chimney</span><span class="op">$</span><span class="va">dt_core</span>, <span class="va">l_chimney</span><span class="op">$</span><span class="va">dt_site</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: no `dt_landuse` provided - land-use history is unavailable</code></pre>
@@ -176,38 +188,38 @@
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">soc_chimney</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>&lt;socca&gt; object - Chimney Meadows_22 ( 22 )
+<pre><code>&lt;socca&gt; object - Chimney Meadows_22 ( Ward_22 )
 15 observations, 3 cores
 
 dt_obs:
-   core_id     i      z     d   rho_fe     rho_c      f_obs s_fei S_fez
-    &lt;char&gt; &lt;int&gt;  &lt;num&gt; &lt;num&gt;    &lt;num&gt;     &lt;num&gt;      &lt;num&gt; &lt;num&gt; &lt;num&gt;
-1:      64     1 0.0375 0.075 402.6250 77.268278 0.19191128    NA    NA
-2:      64     2 0.1375 0.125 489.6951 47.356648 0.09670639    NA    NA
-3:      64     3 0.3000 0.200 826.3905 47.548279 0.05753730    NA    NA
-4:      64     4 0.5000 0.200 900.2367 17.875461 0.01985640    NA    NA
-5:      64     5 0.8000 0.400 347.9525  4.048841 0.01163619    NA    NA
-6:      65     1 0.0375 0.075 402.6250 73.414424 0.18233946    NA    NA
+   core_id     i      z     d   rho_fe     rho_c      f_obs     s_fei     S_fez
+    &lt;char&gt; &lt;int&gt;  &lt;num&gt; &lt;num&gt;    &lt;num&gt;     &lt;num&gt;      &lt;num&gt;     &lt;num&gt;     &lt;num&gt;
+1:      64     1 0.0375 0.075 402.6250 77.268278 0.19191128  30.19687  30.19687
+2:      64     2 0.1375 0.125 489.6951 47.356648 0.09670639  61.21189  91.40877
+3:      64     3 0.3000 0.200 826.3905 47.548279 0.05753730 165.27811 256.68687
+4:      64     4 0.5000 0.200 900.2367 17.875461 0.01985640 180.04734 436.73421
+5:      64     5 0.8000 0.400 347.9525  4.048841 0.01163619 139.18101 575.91522
+6:      65     1 0.0375 0.075 402.6250 73.414424 0.18233946  30.19687  30.19687
        s_ci      S_cz    z2
       &lt;num&gt;     &lt;num&gt; &lt;num&gt;
 1: 5.795121  5.795121 0.075
-2: 7.200467 12.995588 0.200
-3: 9.582060 22.577648 0.400
-4: 3.522065 26.099713 0.600
-5: 1.619536 27.719249 1.000
+2: 5.919581 11.714702 0.200
+3: 9.509656 21.224358 0.400
+4: 3.575092 24.799450 0.600
+5: 1.619536 26.418986 1.000
 6: 5.506082  5.506082 0.075
 
 dt_core:
-   core_id  year           land_use land_use_sub      u loc_id survey_id
-    &lt;char&gt; &lt;int&gt;             &lt;char&gt;       &lt;char&gt; &lt;fctr&gt; &lt;char&gt;    &lt;char&gt;
-1:      64  2010 improved grassland   Unimproved  grass      8      2010
-2:      65  2010 improved grassland   Unimproved  grass      8      2010
-3:      66  2010 improved grassland   Unimproved  grass      8      2010
+   core_id  year           land_use land_use_sub      u    loc_id survey_id
+    &lt;char&gt; &lt;int&gt;             &lt;char&gt;       &lt;char&gt; &lt;fctr&gt;    &lt;char&gt;    &lt;char&gt;
+1:      64  2010 improved grassland   Unimproved  grass Ward_22_8      2010
+2:      65  2010 improved grassland   Unimproved  grass Ward_22_8      2010
+3:      66  2010 improved grassland   Unimproved  grass Ward_22_8      2010
 
 dt_site:
    site_id               site  study region       lon      lat
     &lt;char&gt;             &lt;char&gt; &lt;char&gt; &lt;char&gt;     &lt;num&gt;    &lt;num&gt;
-1:      22 Chimney Meadows_22   Ward     en -1.487197 51.69302
+1: Ward_22 Chimney Meadows_22   Ward     en -1.487197 51.69302
 
 dt_landuse: (not provided)
 
@@ -228,13 +240,13 @@ psi = 0 , prior_type = u-specific
 Potential scale reduction factors:
 
       Point est. Upper C.I.
-par 1       1.03       1.08
-par 2       1.05       1.11
-par 3       1.01       1.01
+par 1       1.01       1.01
+par 2       1.00       1.00
+par 3       1.03       1.09
 
 Multivariate psrf
 
-1.02</code></pre>
+1.03</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_chimney</span><span class="op">)</span></span></code></pre></div>
@@ -243,7 +255,7 @@ Multivariate psrf
 ---------------------------------
 S at year 2010 :
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-  21.98   25.61   26.31   26.31   26.87   29.30 </code></pre>
+  20.79   25.87   26.48   26.46   27.10   29.28 </code></pre>
 </div>
 </div>
 <div class="cell">
@@ -277,18 +289,18 @@ S at year 2010 :
 <p>GREEN is a cropland site from the ELUM study, surveyed in 2012, with two sampling locations. Before filtering by <code>site_id</code> alone, it’s worth checking what land use each location actually records:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"GREEN"</span>, <span class="fu">.</span><span class="op">(</span><span class="va">loc_id</span>, <span class="va">u</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"ELUM_GREEN"</span>, <span class="fu">.</span><span class="op">(</span><span class="va">loc_id</span>, <span class="va">u</span>, <span class="va">group_id</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>      loc_id      u
-      &lt;char&gt; &lt;char&gt;
-1: GREEN_13C  crops
-2:  GREEN_13  crops</code></pre>
+<pre><code>                 loc_id      u         group_id
+                 &lt;char&gt; &lt;char&gt;           &lt;char&gt;
+1: ELUM_GREEN_GREEN_13C  crops ELUM_GREEN_crops
+2:  ELUM_GREEN_GREEN_13  crops ELUM_GREEN_crops</code></pre>
 </div>
 </div>
-<p>Both locations agree - crops - so <code>site_id</code> alone is safe here. That’s confirmed by checking, not assumed:</p>
+<p>Both locations agree - crops - so <code>site_id</code> alone is safe here (<code>group_id</code> would pick out the same two locations under <code>"ELUM_GREEN_crops"</code>, since there’s only one land use to group in the first place). That’s confirmed by checking, not assumed:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">l_green</span> <span class="op">&lt;-</span> <span class="fu">split_one_site</span><span class="op">(</span><span class="va">dt_soilc_examples</span>, <span class="st">"GREEN"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">l_green</span> <span class="op">&lt;-</span> <span class="fu">split_one_site</span><span class="op">(</span><span class="va">dt_soilc_examples</span>, <span class="st">"ELUM_GREEN"</span><span class="op">)</span></span>
 <span><span class="va">soc_green</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/socca.html">socca</a></span><span class="op">(</span><span class="va">l_green</span><span class="op">$</span><span class="va">dt_obs</span>, <span class="va">l_green</span><span class="op">$</span><span class="va">dt_core</span>, <span class="va">l_green</span><span class="op">$</span><span class="va">dt_site</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -301,7 +313,7 @@ S at year 2010 :
 ---------------------------------
 S at year 2012 :
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-  11.31   12.04   12.31   12.28   12.50   13.64 </code></pre>
+  11.30   12.12   12.26   12.28   12.47   13.83 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_green</span>, type <span class="op">=</span> <span class="st">"trace"</span><span class="op">)</span></span></code></pre></div>
@@ -334,24 +346,23 @@ S at year 2012 :
 <p>The same check tells a different story at E. Drayton:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"E. Drayton"</span>, <span class="fu">.</span><span class="op">(</span><span class="va">loc_id</span>, <span class="va">u</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"ELUM_E._Drayton"</span>, <span class="fu">.</span><span class="op">(</span><span class="va">loc_id</span>, <span class="va">u</span>, <span class="va">group_id</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>           loc_id      u
-           &lt;char&gt; &lt;char&gt;
-1:    E_Drayton_3  woods
-2: E_Drayton_3_4c  crops
-3:    E_Drayton_4  woods
-4:   E_Drayton_5C  grass
-5:    E_Drayton_5  woods</code></pre>
+<pre><code>                           loc_id      u              group_id
+                           &lt;char&gt; &lt;char&gt;                &lt;char&gt;
+1:    ELUM_E._Drayton_E_Drayton_3  woods ELUM_E._Drayton_woods
+2: ELUM_E._Drayton_E_Drayton_3_4c  crops ELUM_E._Drayton_crops
+3:    ELUM_E._Drayton_E_Drayton_4  woods ELUM_E._Drayton_woods
+4:   ELUM_E._Drayton_E_Drayton_5C  grass ELUM_E._Drayton_grass
+5:    ELUM_E._Drayton_E_Drayton_5  woods ELUM_E._Drayton_woods</code></pre>
 </div>
 </div>
-<p>One <code>site_id</code> here covers five separate locations spanning three different land uses. That’s real - different experimental plots at the same broad site, not a data error - but it means <code>site_id</code> alone isn’t enough to isolate a single land use. Filtering to one location fixes it:</p>
+<p>One <code>site_id</code> here covers five separate locations spanning three different land uses - real subplot heterogeneity, not a data error. Filtering by <code>site_id</code> alone would mix land uses together. But three of these five locations are all genuinely <code>woods</code> - and all three should inform one estimate, not just whichever one happens to get picked. <code>group_id</code> identifies exactly that: every location at a site that shares one land use, however many there are:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">l_edrayton</span> <span class="op">&lt;-</span> <span class="fu">split_one_site</span><span class="op">(</span></span>
 <span>  <span class="va">dt_soilc_examples</span>,</span>
-<span>  <span class="st">"E. Drayton"</span>,</span>
-<span>  this_loc_id <span class="op">=</span> <span class="st">"E_Drayton_3"</span></span>
+<span>  this_group_id <span class="op">=</span> <span class="st">"ELUM_E._Drayton_woods"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">soc_edrayton</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/socca.html">socca</a></span><span class="op">(</span><span class="va">l_edrayton</span><span class="op">$</span><span class="va">dt_obs</span>, <span class="va">l_edrayton</span><span class="op">$</span><span class="va">dt_core</span>, <span class="va">l_edrayton</span><span class="op">$</span><span class="va">dt_site</span><span class="op">)</span></span>
@@ -365,7 +376,7 @@ S at year 2012 :
 ---------------------------------
 S at year 2012 :
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-  7.589   8.742   8.957   8.911   9.072   9.762 </code></pre>
+  14.45   14.91   15.12   15.10   15.28   15.77 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_edrayton</span>, type <span class="op">=</span> <span class="st">"trace"</span><span class="op">)</span></span></code></pre></div>
@@ -392,24 +403,28 @@ S at year 2012 :
 </div>
 </div>
 </div>
-<p>Skipping that filtering step wouldn’t go unnoticed: <code><a href="../reference/estimate_carbon_stock.html">estimate_carbon_stock()</a></code> checks that every core contributing to a fitted year shares one land use, and stops with an error naming the land uses involved (“more than one land use across cores…”) rather than silently mixing them.</p>
+<p>The fitted object pools all nine cores across the three woods locations, not just three from a single one - <code>soc_edrayton$dt_core</code> still records each core’s own <code>loc_id</code>, so which physical location contributed which observation stays traceable, but the estimate itself draws on the full real woods data at this site rather than an arbitrary third of it.</p>
+<p>Skipping <code>group_id</code> and filtering by <code>site_id</code> alone wouldn’t go unnoticed: <code><a href="../reference/estimate_carbon_stock.html">estimate_carbon_stock()</a></code> checks that every core contributing to a fitted year shares one land use, and stops with an error naming the land uses involved (“more than one land use across cores…”) rather than silently mixing them.</p>
 </section><section class="level2"><h2 id="aber-the-same-lesson-a-different-site">Aber: the same lesson, a different site<a class="anchor" aria-label="anchor" href="#aber-the-same-lesson-a-different-site"></a>
 </h2>
-<p>Aber shows the same pattern on a smaller scale - two locations, two land uses:</p>
+<p>Aber shows the same pattern on a smaller scale - two locations, two land uses, each its own group:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"Aber"</span>, <span class="fu">.</span><span class="op">(</span><span class="va">loc_id</span>, <span class="va">u</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dt_soilc_examples</span><span class="op">[</span><span class="va">site_id</span> <span class="op">==</span> <span class="st">"ELUM_Aber"</span>, <span class="fu">.</span><span class="op">(</span><span class="va">loc_id</span>, <span class="va">u</span>, <span class="va">group_id</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>     loc_id      u
-     &lt;char&gt; &lt;char&gt;
-1: Aber_24C  grass
-2:  Aber_24  crops</code></pre>
+<pre><code>               loc_id      u        group_id
+               &lt;char&gt; &lt;char&gt;          &lt;char&gt;
+1: ELUM_Aber_Aber_24C  grass ELUM_Aber_grass
+2:  ELUM_Aber_Aber_24  crops ELUM_Aber_crops</code></pre>
 </div>
 </div>
-<p>The fix is the same one used for E. Drayton:</p>
+<p>Neither land use here spans more than one location, so <code>group_id</code> and <code>loc_id</code> pick out the same rows either way - but reaching for <code>group_id</code> first is the more useful habit, since it works identically whether a land use turns out to span one location or several:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">l_aber</span> <span class="op">&lt;-</span> <span class="fu">split_one_site</span><span class="op">(</span><span class="va">dt_soilc_examples</span>, <span class="st">"Aber"</span>, this_loc_id <span class="op">=</span> <span class="st">"Aber_24C"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">l_aber</span> <span class="op">&lt;-</span> <span class="fu">split_one_site</span><span class="op">(</span></span>
+<span>  <span class="va">dt_soilc_examples</span>,</span>
+<span>  this_group_id <span class="op">=</span> <span class="st">"ELUM_Aber_grass"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">soc_aber</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/socca.html">socca</a></span><span class="op">(</span><span class="va">l_aber</span><span class="op">$</span><span class="va">dt_obs</span>, <span class="va">l_aber</span><span class="op">$</span><span class="va">dt_core</span>, <span class="va">l_aber</span><span class="op">$</span><span class="va">dt_site</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -422,7 +437,7 @@ S at year 2012 :
 ---------------------------------
 S at year 2012 :
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-  11.98   13.02   13.28   13.30   13.54   15.23 </code></pre>
+  12.11   13.04   13.29   13.35   13.62   14.75 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_aber</span>, type <span class="op">=</span> <span class="st">"trace"</span><span class="op">)</span></span></code></pre></div>
@@ -472,12 +487,12 @@ S at year 2012 :
 <span><span class="op">)</span></span>
 <span><span class="va">dt_compare</span><span class="op">[</span><span class="op">]</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>              site      u         S      sd_S
-            &lt;char&gt; &lt;char&gt;     &lt;num&gt;     &lt;num&gt;
-1: Chimney Meadows  grass 26.313256 0.9120789
-2:           GREEN  crops 12.276291 0.3440351
-3:      E. Drayton  woods  8.911259 0.2773238
-4:            Aber  grass 13.299214 0.4353875</code></pre>
+<pre><code>              site      u        S      sd_S
+            &lt;char&gt; &lt;char&gt;    &lt;num&gt;     &lt;num&gt;
+1: Chimney Meadows  grass 26.46424 1.0537347
+2:           GREEN  crops 12.28397 0.3171254
+3:      E. Drayton  woods 15.09796 0.2519113
+4:            Aber  grass 13.34522 0.4631086</code></pre>
 </div>
 </div>
 <div class="cell">

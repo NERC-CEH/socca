@@ -78,15 +78,15 @@ summary(fit_u)
     ---------------------------------
     S at year 2004 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.46   12.59   12.63   12.63   12.66   12.79
+      12.48   12.60   12.63   12.63   12.66   12.81
 
     S at year 2011 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.13   12.26   12.29   12.29   12.32   12.43
+      12.15   12.26   12.29   12.29   12.32   12.45
 
     dS ( 2004 -> 2011 ):
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-    -0.4061 -0.3536 -0.3385 -0.3384 -0.3247 -0.2512 
+    -0.4024 -0.3556 -0.3414 -0.3401 -0.3266 -0.2624 
 
 ``` r
 
@@ -164,8 +164,8 @@ dt_compare
 
                prior_type    mean_dS      sd_dS
                    <char>      <num>      <num>
-    1:         u-specific -0.3384204 0.02149574
-    2: weakly-informative -0.3367733 0.02203615
+    1:         u-specific -0.3401157 0.02171354
+    2: weakly-informative -0.3366797 0.02200726
 
 Table 1
 

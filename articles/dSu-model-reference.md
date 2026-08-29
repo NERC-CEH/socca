@@ -261,7 +261,7 @@ site.
 print(soc_EB)
 ```
 
-    <socca> object - Easter Bush ( EB )
+    <socca> object - Easter Bush ( Easter_Bush_EB )
     2197 observations, 375 cores
 
     dt_obs:
@@ -273,37 +273,37 @@ print(soc_EB)
     4: EB_2004_1     5 0.350  0.10 1385.740  6.294767 0.00454253 138.57403
     5: EB_2004_1     6 0.450  0.10 1296.686  5.668372 0.00437143 129.66861
     6: EB_2004_1     7 0.550  0.10 1459.335  7.247949 0.00496661 145.93353
-           S_fez      s_ci     S_cz    z2
-           <num>     <num>    <num> <num>
-    1:  53.67813 2.6600000 2.660000  0.05
-    2: 113.67282 2.4065455 5.066545  0.10
-    3: 254.66414 3.2032056 8.269751  0.20
-    4:        NA 0.6294767       NA  0.40
-    5:        NA 0.5668372       NA  0.50
-    6:        NA 0.7247950       NA  0.60
+           S_fez      s_ci      S_cz    z2
+           <num>     <num>     <num> <num>
+    1:  53.67813 2.6600000  2.660000  0.05
+    2: 113.67282 2.4065455  5.066545  0.10
+    3: 254.66414 3.2032056  8.269751  0.20
+    4: 393.23816 0.6294767  8.899228  0.40
+    5: 522.90677 0.5668372  9.466065  0.50
+    6: 668.84030 0.7247950 10.190860  0.60
 
     dt_core:
-           core_id  year           land_use     land_use_sub      u loc_id
-            <char> <int>             <char>           <char> <fctr> <char>
-    1:   EB_2004_1  2004 improved grassland improved pasture  grass   EB_1
-    2:  EB_2004_10  2004 improved grassland improved pasture  grass  EB_10
-    3: EB_2004_100  2004 improved grassland improved pasture  grass EB_100
-    4:  EB_2004_11  2004 improved grassland improved pasture  grass  EB_11
-    5:  EB_2004_12  2004 improved grassland improved pasture  grass  EB_12
-    6:  EB_2004_13  2004 improved grassland improved pasture  grass  EB_13
-       survey_id
-          <char>
-    1:      2004
-    2:      2004
-    3:      2004
-    4:      2004
-    5:      2004
-    6:      2004
+           core_id  year           land_use     land_use_sub      u
+            <char> <int>             <char>           <char> <fctr>
+    1:   EB_2004_1  2004 improved grassland improved pasture  grass
+    2:  EB_2004_10  2004 improved grassland improved pasture  grass
+    3: EB_2004_100  2004 improved grassland improved pasture  grass
+    4:  EB_2004_11  2004 improved grassland improved pasture  grass
+    5:  EB_2004_12  2004 improved grassland improved pasture  grass
+    6:  EB_2004_13  2004 improved grassland improved pasture  grass
+                      loc_id survey_id
+                      <char>    <char>
+    1:   Easter_Bush_EB_EB_1      2004
+    2:  Easter_Bush_EB_EB_10      2004
+    3: Easter_Bush_EB_EB_100      2004
+    4:  Easter_Bush_EB_EB_11      2004
+    5:  Easter_Bush_EB_EB_12      2004
+    6:  Easter_Bush_EB_EB_13      2004
 
     dt_site:
-       site_id        site       study region      lon      lat
-        <char>      <char>      <char> <char>    <num>    <num>
-    1:      EB Easter Bush Easter Bush     sc 324560.2 664046.6
+              site_id        site       study region      lon      lat
+               <char>      <char>      <char> <char>    <num>    <num>
+    1: Easter_Bush_EB Easter Bush Easter Bush     sc 324560.2 664046.6
 
     dt_landuse: 21 year(s)
     Key: <year>
@@ -340,18 +340,18 @@ print(fit)
     Potential scale reduction factors:
 
           Point est. Upper C.I.
-    par 1       1.02       1.05
-    par 2       1.00       1.01
-    par 3       1.01       1.03
-    par 4       1.02       1.06
-    par 5       1.01       1.01
-    par 6       1.01       1.02
-    par 7       1.00       1.01
-    par 8       1.00       1.01
+    par 1       1.01       1.03
+    par 2       1.01       1.02
+    par 3       1.02       1.07
+    par 4       1.01       1.03
+    par 5       1.03       1.09
+    par 6       1.00       1.01
+    par 7       1.01       1.03
+    par 8       1.01       1.02
 
     Multivariate psrf
 
-    1.02
+    1.03
 
 ``` r
 
@@ -395,15 +395,15 @@ summary(fit)
     ---------------------------------
     S at year 2004 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.68   12.85   12.89   12.89   12.94   13.13
+      12.64   12.85   12.90   12.90   12.94   13.09
 
     S at year 2011 :
        Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
-      12.56   12.73   12.78   12.78   12.82   13.02
+      12.57   12.73   12.77   12.77   12.82   13.01
 
     dS ( 2004 -> 2011 ):
         Min.  1st Qu.   Median     Mean  3rd Qu.     Max.
-    -0.32458 -0.16501 -0.11351 -0.11306 -0.06644  0.17310 
+    -0.32693 -0.17703 -0.12711 -0.12443 -0.08292  0.20310 
 
 ### Default `use_years`: using every survey, not just `t1`/`t2`
 
