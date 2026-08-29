@@ -9,7 +9,7 @@
 #     clean data
 #   - E_Drayton_3: a different real site *and* land use (woods) with a
 #     genuine 3-depth profile per core - only findable by filtering to one
-#     loc_id, since site_id "ELUM_E. Drayton" as a whole spans several
+#     loc_id, since site_id "ELUM_E._Drayton" as a whole spans several
 #     loc_ids with different land uses (real subplot heterogeneity, not a
 #     data error - see split_dt_soilc_one_site()'s own comment)
 #   - Aber: a real site-year that genuinely mixes land uses across cores -
@@ -47,8 +47,8 @@ test_that("estimate_carbon_stock() fits a different real site and land use clean
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
   parts <- split_dt_soilc_one_site(
     dt_soilc,
-    "ELUM_E. Drayton",
-    "ELUM_E. Drayton_E_Drayton_3"
+    "ELUM_E._Drayton",
+    "ELUM_E._Drayton_E_Drayton_3"
   )
   # confirms this loc_id is genuinely a single land use with a real
   # multi-depth profile, not an assumption about the fixture

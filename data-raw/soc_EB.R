@@ -9,7 +9,7 @@ library(data.table)
 devtools::load_all(".")
 
 dt_soilc <- readRDS("data-raw/dt_soilc_clean.rds")
-dt_eb <- dt_soilc[site_id == "Easter Bush_EB"]
+dt_eb <- dt_soilc[site_id == "Easter_Bush_EB"]
 
 dt_obs <- dt_eb[,
   list(core_id, i, z, d, rho_fe, rho_c, f_obs, s_fei, S_fez, s_ci, S_cz, z2)

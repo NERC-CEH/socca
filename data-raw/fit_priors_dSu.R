@@ -82,7 +82,7 @@ dt <- readRDS("data-raw/dt_soilc_clean.rds")
 # filter - so that clause was excluding the entire Bradley survey (41% of
 # the whole reference dataset) as an unintended side effect, not a
 # deliberate exclusion
-dt <- dt[site_id != "Easter Bush_EB"]
+dt <- dt[site_id != "Easter_Bush_EB"]
 dt <- dt[!is.na(rho_c) & !is.na(z) & rho_c > 0]
 
 ctrl <- lmerControl(optimizer = "bobyqa")

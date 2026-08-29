@@ -38,7 +38,18 @@
 #     resolves both directly. A new group_id (loc_id + u - loc_id already
 #     fully qualifies site_id, so it isn't repeated) further guarantees a
 #     single land use per group by construction, directly answering the
-#     brief: "locations within sites with the same land use."
+#     brief: "locations within sites with the same land use." Some of the
+#     raw values these new IDs are built from carry characters that are
+#     bad practice in an identifier - spaces (study "Easter Bush", site_id
+#     "E. Drayton"), and parentheses/slashes from road-name site labels
+#     (e.g. "A452 (M42)", "E_of_Hampton/Arden") - silently breaking
+#     anything that assumes an "_id" column is safe to use unquoted. Every
+#     "_id" column has any non-alphanumeric/underscore/period character
+#     replaced with an underscore as a last step (`make.names()` would do
+#     the same job, but replaces with "." rather than the more
+#     conventional "_", and periods are left alone since they're already
+#     valid in an R name); display columns (study, site, land_use,
+#     land_use_sub, region) keep their normal human-readable form.
 #  7. The raw "survey" column is renamed to "study", matching dt_site$study
 #     and removing the need for every consumer to rename it by hand.
 #  8. Bradley's rows are zone-composite estimates broadcast across many
@@ -110,6 +121,16 @@ setnames(dt, "survey", "study")
 dt[, site_id := paste(study, site_id, sep = "_")]
 dt[, loc_id := paste(site_id, loc_id, sep = "_")]
 dt[, group_id := paste(loc_id, u, sep = "_")]
+
+# non-alphanumeric characters (spaces, parentheses, slashes, ...) in an
+# "_id" column are bad practice - strip them from the ID columns only,
+# leaving display columns (study, site, land_use, ...) with their normal
+# punctuation and spacing
+id_cols <- c("site_id", "loc_id", "group_id", "core_id")
+dt[,
+  (id_cols) := lapply(.SD, function(x) gsub("[^A-Za-z0-9_.]", "_", x)),
+  .SDcols = id_cols
+]
 
 # --- 8. flag Bradley's zone-composite rows -------------------------------
 dt[, core_type := fifelse(study == "Bradley", "zone_composite", "core")]

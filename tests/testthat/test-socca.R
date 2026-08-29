@@ -16,7 +16,7 @@ test_that("new_socca() builds Easter Bush from real dt_soilc data, warning but n
     )
   )
 
-  parts <- split_dt_soilc_one_site(dt_soilc, "Easter Bush_EB")
+  parts <- split_dt_soilc_one_site(dt_soilc, "Easter_Bush_EB")
 
   warnings <- testthat::capture_warnings(
     soc <- socca(
@@ -51,7 +51,7 @@ test_that("splitting and constructing works across a sample of real sites", {
 
 test_that("a broken core_id reference stops construction with a clear error", {
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
-  parts <- split_dt_soilc_one_site(dt_soilc, "Easter Bush_EB")
+  parts <- split_dt_soilc_one_site(dt_soilc, "Easter_Bush_EB")
   dt_obs_bad <- data.table::copy(parts$dt_obs)
   data.table::set(dt_obs_bad, 1L, "core_id", "not_a_real_core_id")
 

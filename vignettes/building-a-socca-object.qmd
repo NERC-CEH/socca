@@ -136,7 +136,7 @@ plot(fit_green, type = "depth")
 The same check tells a different story at E. Drayton:
 
 ```{r edrayton-inspect}
-unique(dt_soilc_examples[site_id == "ELUM_E. Drayton", .(loc_id, u)])
+unique(dt_soilc_examples[site_id == "ELUM_E._Drayton", .(loc_id, u)])
 ```
 
 One `site_id` here covers five separate locations spanning three different land uses. That's real - different experimental plots at the same broad site, not a data error - but it means `site_id` alone isn't enough to isolate a single land use. Filtering to one location fixes it:
@@ -145,8 +145,8 @@ One `site_id` here covers five separate locations spanning three different land 
 #| cache: true
 l_edrayton <- split_one_site(
   dt_soilc_examples,
-  "ELUM_E. Drayton",
-  this_loc_id = "ELUM_E. Drayton_E_Drayton_3"
+  "ELUM_E._Drayton",
+  this_loc_id = "ELUM_E._Drayton_E_Drayton_3"
 )
 soc_edrayton <- suppressWarnings(
   socca(l_edrayton$dt_obs, l_edrayton$dt_core, l_edrayton$dt_site)
