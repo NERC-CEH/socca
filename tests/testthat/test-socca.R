@@ -16,20 +16,20 @@ test_that("new_socca() builds Easter Bush from real dt_soilc data, warning but n
     )
   )
 
-  parts <- split_dt_soilc_one_site(dt_soilc, "Easter_Bush_EB")
+  l_eb <- split_dt_soilc_one_site(dt_soilc, "Easter_Bush_EB")
 
   warnings <- testthat::capture_warnings(
     soc <- socca(
-      parts$dt_obs,
-      parts$dt_core,
-      parts$dt_site,
+      l_eb$dt_obs,
+      l_eb$dt_core,
+      l_eb$dt_site,
       dt_landuse = eb_landuse()
     )
   )
   expect_true(any(grepl("dt_methods", warnings)))
   expect_s3_class(soc, "socca")
-  expect_equal(nrow(soc$dt_obs), nrow(parts$dt_obs))
-  expect_equal(nrow(soc$dt_core), data.table::uniqueN(parts$dt_obs$core_id))
+  expect_equal(nrow(soc$dt_obs), nrow(l_eb$dt_obs))
+  expect_equal(nrow(soc$dt_core), data.table::uniqueN(l_eb$dt_obs$core_id))
   expect_equal(nrow(soc$dt_site), 1)
   expect_true(is.factor(soc$dt_core$u))
   expect_equal(nrow(soc$dt_landuse), 21)
@@ -42,8 +42,12 @@ test_that("splitting and constructing works across a sample of real sites", {
   sample_ids <- sample(unique(dt_soilc$site_id), 10)
 
   for (sid in sample_ids) {
-    parts <- split_dt_soilc_one_site(dt_soilc, sid)
-    soc <- suppressWarnings(socca(parts$dt_obs, parts$dt_core, parts$dt_site))
+    l_samp <- split_dt_soilc_one_site(dt_soilc, sid)
+    soc <- suppressWarnings(socca(
+      l_samp$dt_obs,
+      l_samp$dt_core,
+      l_samp$dt_site
+    ))
     expect_s3_class(soc, "socca")
     expect_equal(nrow(soc$dt_site), 1)
   }
@@ -51,12 +55,12 @@ test_that("splitting and constructing works across a sample of real sites", {
 
 test_that("a broken core_id reference stops construction with a clear error", {
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
-  parts <- split_dt_soilc_one_site(dt_soilc, "Easter_Bush_EB")
-  dt_obs_bad <- data.table::copy(parts$dt_obs)
+  l_eb <- split_dt_soilc_one_site(dt_soilc, "Easter_Bush_EB")
+  dt_obs_bad <- data.table::copy(l_eb$dt_obs)
   data.table::set(dt_obs_bad, 1L, "core_id", "not_a_real_core_id")
 
   expect_error(
-    suppressWarnings(socca(dt_obs_bad, parts$dt_core, parts$dt_site)),
+    suppressWarnings(socca(dt_obs_bad, l_eb$dt_core, l_eb$dt_site)),
     "dt_obs\\$core_id"
   )
 })
