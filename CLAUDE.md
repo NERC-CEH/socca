@@ -5,6 +5,17 @@
 1. `air format .` — the repo's formatting standard. CI (`.github/workflows/format-suggest.yaml`) only *suggests* formatting on PRs via comments, it never auto-commits, so this must be run locally.
 2. `devtools::test()`, then `devtools::check()` — expect 0 errors, 0 warnings. A "checking for future file timestamps ... NOTE / unable to verify current time" is a known, benign network-flakiness false positive (an external time-check call `R CMD check` makes), not a real issue — safe to ignore, not worth chasing.
 
+## Naming conventions
+
+Variables use Hungarian-notation prefixes indicating their type/role, applied throughout `R/` - use one of these (or a similarly descriptive type-indicating prefix) for any new variable, rather than a generic name:
+
+- `dt_` — a data.table/data.frame (`dt_core`, `dt_landuse`, `dt_obs`)
+- `v_` — a vector (`v_year`, `v_names_p`, `v_i_u`)
+- `m_` — a matrix (`m_S`, `m_logS_eq_u`)
+- `n_` — a scalar count (`n_years`, `n_draws`, `n_u`)
+- `l_` — a list, especially one being unpacked (`l_chimney`, `l_eb`) — not a generic name like `parts`
+- `this_` — a scalar filter/selector argument to a function (`this_site_id`, `this_group_id`)
+
 ## Reproducibility
 
 Any code that runs MCMC fitting (vignettes, tests) should `set.seed(586)` — the established convention throughout this project. Without it, results (and anything narrated about them) can shift on every re-render.
