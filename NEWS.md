@@ -1,3 +1,12 @@
+# socca 0.6.1
+
+* Added a new vignette, "Using the socca Shiny app"
+  (`vignettes/using-the-shiny-app.qmd`), a step-by-step user guide to the
+  app added in 0.6.0 - the wizard's seven steps and the Estimate tab,
+  written for someone using the app itself rather than reading its code.
+  A companion to `vignette("building-a-socca-object")`, which covers the
+  same raw-data-to-estimate route in R code directly.
+
 # socca 0.6.0
 
 * **Added a Shiny app**, shipped with the package and launched via the new
