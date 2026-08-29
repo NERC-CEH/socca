@@ -23,7 +23,12 @@ Imports:
 Suggests:
     knitr,
     quarto,
-    testthat (>= 3.0.0)
+    shiny,
+    shinycssloaders,
+    shinydashboard,
+    shinyjs,
+    testthat (>= 3.0.0),
+    units
 Config/testthat/edition: 3
 Config/Needs/website: pkgdown
 URL: https://nerc-ceh.github.io/socca/
