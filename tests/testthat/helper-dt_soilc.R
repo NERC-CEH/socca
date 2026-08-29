@@ -1,22 +1,37 @@
-# Splits the flat, one-row-per-depth-interval `dt_soilc` table (as
-# currently produced by soccatoa_stats) into the dt_obs/dt_core/dt_site
-# shape a single-site `socca` object expects, for one site_id. Test-only
-# convenience, not a real ingestion pipeline: real dt_soilc data has some
-# genuine inconsistency in the site-level columns for a handful of
-# site_ids (mostly GPS jitter, but a few real site/region mismatches) and
-# a handful of core_ids - "take the first row" exercises the constructor
-# against realistic data, it isn't a claim that it resolves those
-# conflicts correctly. dt_landuse isn't derivable from dt_soilc at all
-# (it has no land-use-change history) - callers supply it separately.
+# Splits the flat, one-row-per-depth-interval dt_soilc_clean table (see
+# data-raw/clean_dt_soilc.R) into the dt_obs/dt_core/dt_site shape a
+# single-site `socca` object expects, for one site_id. Test-only
+# convenience, not a real ingestion pipeline: even in the cleaned data,
+# a site_id can still have real (benign) per-core GPS jitter in its
+# lon/lat - "take the first row" exercises the constructor against
+# realistic data, it isn't a claim that it resolves that. dt_landuse
+# isn't derivable from dt_soilc at all (it has no land-use-change
+# history) - callers supply it separately.
 #
-# `this_loc_id`: optional further filter to one `loc_id` within the site.
-# A `site_id` here is often a coarser grouping than one homogeneous
-# land-use location - `site_id` alone can span several `loc_id`s with
-# genuinely different `u` values (real subplot heterogeneity, not a data
-# error), so picking a single clean land use for a fitting test sometimes
-# needs this narrower filter; `site_id` alone is enough for most sites.
-split_dt_soilc_one_site <- function(dt, this_site_id, this_loc_id = NULL) {
-  dt <- dt[site_id == this_site_id]
+# `this_group_id`: filter to one `group_id` (`site_id` + `u`) - every
+# `loc_id` at a site that shares one land use, however many there are. A
+# `site_id` alone is often a coarser grouping than one homogeneous
+# land-use location - it can span several `loc_id`s with genuinely
+# different `u` values (real subplot heterogeneity, not a data error) -
+# and `group_id` is the fix: it identifies the group directly, pooling
+# every location that belongs in it rather than requiring the caller to
+# already know how many there are. `this_loc_id` narrows further still,
+# to one specific location within a group, when that's what's wanted
+# instead of the pooled group. `this_site_id` is optional since
+# `group_id` already implies it; passing it alone is enough for a site
+# that's already single-land-use throughout.
+split_dt_soilc_one_site <- function(
+  dt,
+  this_site_id = NULL,
+  this_loc_id = NULL,
+  this_group_id = NULL
+) {
+  if (!is.null(this_site_id)) {
+    dt <- dt[site_id == this_site_id]
+  }
+  if (!is.null(this_group_id)) {
+    dt <- dt[group_id == this_group_id]
+  }
   if (!is.null(this_loc_id)) {
     dt <- dt[loc_id == this_loc_id]
   }
@@ -31,7 +46,7 @@ split_dt_soilc_one_site <- function(dt, this_site_id, this_loc_id = NULL) {
   )
 
   dt_site <- unique(
-    dt[, list(site_id, site, study = survey, region, lon, lat)],
+    dt[, list(site_id, site, study, region, lon, lat)],
     by = "site_id"
   )[1]
 

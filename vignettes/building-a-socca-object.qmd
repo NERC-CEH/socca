@@ -23,21 +23,21 @@ set.seed(586)
 
 The other vignettes all start from `soc_EB`, an already-built `socca` object for Easter Bush. This page instead shows how such an object gets built in the first place - starting from a flat table of raw survey observations and working through to a fitted carbon stock estimate, across four real sites chosen to show different ways that step can go. For the statistical model behind `estimate_carbon_stock()` itself, see `vignette("estimating-carbon-stock")`, which this page builds directly on rather than repeating.
 
-"Raw" here means the flat table produced by the wider `soccatoa_stats` project's own data-processing pipeline - one row per depth interval per core, before any of it has been organised into the shape `socca()` expects - not literally unprocessed field or lab data.
+"Raw" here means the flat table produced by the wider `soccatoa_stats` project's own data-processing pipeline, then run through `socca`'s own data-hygiene pass (`data-raw/clean_dt_soilc.R` - deduplicated, with globally unique site/location identifiers) - one row per depth interval per core, before any of it has been organised into the shape `socca()` expects, but not literally unprocessed field or lab data.
 
 ## The raw data shape
 
 `dt_soilc_examples` is a small slice of that flat table, covering four real sites:
 
 ```{r show-raw-summary}
-dt_soilc_examples[, .N, by = .(survey, site_id, loc_id, u)]
+dt_soilc_examples[, .N, by = .(study, site_id, loc_id, u)]
 ```
 
 Zooming in on a single core makes the shape concrete - here are all the depth intervals measured in GREEN's first core:
 
 ```{r show-raw-one-core}
-core1 <- dt_soilc_examples[site_id == "GREEN", core_id][1]
-dt_soilc_examples[site_id == "GREEN" & core_id == core1]
+core1 <- dt_soilc_examples[site_id == "ELUM_GREEN", core_id][1]
+dt_soilc_examples[site_id == "ELUM_GREEN" & core_id == core1]
 ```
 
 Every row is one depth interval measured in one soil core. Some columns describe that one interval (`z`, `d`, `rho_fe`, `rho_c`, `f_obs`); some describe the whole core it came from (`core_id`, `year`, `land_use`, `u`) and are repeated on every one of that core's rows; others describe the whole site (`site_id`, `site`, `lon`, `lat`) and are repeated across every row the site contributes. `socca()` doesn't take this shape directly - it wants that same information split into three separate tables, one at each level of detail, so a site's name and coordinates aren't stored over and over once per depth interval.
@@ -47,11 +47,18 @@ Every row is one depth interval measured in one soil core. Some columns describe
 The steps are the same for every site, so it's worth writing once: filter down to one site (and, where needed, one sampling location within it), then pull out the three tables `socca()` expects.
 
 ```{r split-helper}
-split_one_site <- function(dt, this_site_id, this_loc_id = NULL, this_survey = NULL) {
-  if (!is.null(this_survey)) {
-    dt <- dt[survey == this_survey]
+split_one_site <- function(
+  dt,
+  this_site_id = NULL,
+  this_loc_id = NULL,
+  this_group_id = NULL
+) {
+  if (!is.null(this_site_id)) {
+    dt <- dt[site_id == this_site_id]
   }
-  dt <- dt[site_id == this_site_id]
+  if (!is.null(this_group_id)) {
+    dt <- dt[group_id == this_group_id]
+  }
   if (!is.null(this_loc_id)) {
     dt <- dt[loc_id == this_loc_id]
   }
@@ -64,7 +71,7 @@ split_one_site <- function(dt, this_site_id, this_loc_id = NULL, this_survey = N
     by = "core_id"
   )
   dt_site <- unique(
-    dt[, list(site_id, site, study = survey, region, lon, lat)],
+    dt[, list(site_id, site, study, region, lon, lat)],
     by = "site_id"
   )[1]
 
@@ -72,15 +79,15 @@ split_one_site <- function(dt, this_site_id, this_loc_id = NULL, this_survey = N
 }
 ```
 
-One renaming detail matters here: the raw table's `survey` column (which study a site came from) becomes `study` in `dt_site` - that's the column name `socca()` actually expects, not a stylistic choice. l_chimney`this_survey` is an extra filter beyond what a single site normally needs; the first example below explains why it's there.
+Three things about these columns are worth flagging before diving in. First, the raw table's own source column (which study a site came from) is already named `study` here - that's the column name `socca()` actually expects, not a stylistic choice. Second, `site_id`/`loc_id` are already qualified by study (`"Ward_22"`, not the bare code `"22"` a fieldworker would have recorded) - short site/location codes on their own aren't always unique across different studies pooled into one table, and this data-hygiene pass resolves that once, for every consumer, rather than leaving it as something to check by hand each time. Third, a `group_id` column identifies every (site, land use) combination directly - it's `site_id` plus land use, so it already spans however many `loc_id`s share that land use at a site, whether that's one or several. `split_one_site()`'s `this_group_id` argument filters to it; `this_loc_id` narrows further still, to one specific location, on the rarer occasion that's what's wanted instead of the pooled group.
 
 ## Chimney Meadows: the simplest case
 
-Chimney Meadows is a single-visit grassland site from the Ward study, sampled in 2010: one location, one land use, three cores. Its own site identifier is just the short code `"22"` - and short codes like this aren't always unique across different studies pooled into one table. The same code happens to also identify an unrelated site from a different study here, so this one needs identifying by study as well as by code:
+Chimney Meadows is a single-visit grassland site from the Ward study, sampled in 2010: one location, one land use, three cores - the simplest case there is:
 
 ```{r chimney-split}
 #| warning: true
-l_chimney <- split_one_site(dt_soilc_examples, "22", this_survey = "Ward")
+l_chimney <- split_one_site(dt_soilc_examples, "Ward_22")
 soc_chimney <- socca(l_chimney$dt_obs, l_chimney$dt_core, l_chimney$dt_site)
 ```
 
@@ -112,14 +119,14 @@ plot(fit_chimney, type = "depth")
 GREEN is a cropland site from the ELUM study, surveyed in 2012, with two sampling locations. Before filtering by `site_id` alone, it's worth checking what land use each location actually records:
 
 ```{r green-inspect}
-unique(dt_soilc_examples[site_id == "GREEN", .(loc_id, u)])
+unique(dt_soilc_examples[site_id == "ELUM_GREEN", .(loc_id, u, group_id)])
 ```
 
-Both locations agree - crops - so `site_id` alone is safe here. That's confirmed by checking, not assumed:
+Both locations agree - crops - so `site_id` alone is safe here (`group_id` would pick out the same two locations under `"ELUM_GREEN_crops"`, since there's only one land use to group in the first place). That's confirmed by checking, not assumed:
 
 ```{r green-fit}
 #| cache: true
-l_green <- split_one_site(dt_soilc_examples, "GREEN")
+l_green <- split_one_site(dt_soilc_examples, "ELUM_GREEN")
 soc_green <- suppressWarnings(
   socca(l_green$dt_obs, l_green$dt_core, l_green$dt_site)
 )
@@ -139,17 +146,16 @@ plot(fit_green, type = "depth")
 The same check tells a different story at E. Drayton:
 
 ```{r edrayton-inspect}
-unique(dt_soilc_examples[site_id == "E. Drayton", .(loc_id, u)])
+unique(dt_soilc_examples[site_id == "ELUM_E._Drayton", .(loc_id, u, group_id)])
 ```
 
-One `site_id` here covers five separate locations spanning three different land uses. That's real - different experimental plots at the same broad site, not a data error - but it means `site_id` alone isn't enough to isolate a single land use. Filtering to one location fixes it:
+One `site_id` here covers five separate locations spanning three different land uses - real subplot heterogeneity, not a data error. Filtering by `site_id` alone would mix land uses together. But three of these five locations are all genuinely `woods` - and all three should inform one estimate, not just whichever one happens to get picked. `group_id` identifies exactly that: every location at a site that shares one land use, however many there are:
 
 ```{r edrayton-fit}
 #| cache: true
 l_edrayton <- split_one_site(
   dt_soilc_examples,
-  "E. Drayton",
-  this_loc_id = "E_Drayton_3"
+  this_group_id = "ELUM_E._Drayton_woods"
 )
 soc_edrayton <- suppressWarnings(
   socca(l_edrayton$dt_obs, l_edrayton$dt_core, l_edrayton$dt_site)
@@ -163,21 +169,26 @@ plot(fit_edrayton, type = "posterior")
 plot(fit_edrayton, type = "depth")
 ```
 
-Skipping that filtering step wouldn't go unnoticed: `estimate_carbon_stock()` checks that every core contributing to a fitted year shares one land use, and stops with an error naming the land uses involved ("more than one land use across cores...") rather than silently mixing them.
+The fitted object pools all nine cores across the three woods locations, not just three from a single one - `soc_edrayton$dt_core` still records each core's own `loc_id`, so which physical location contributed which observation stays traceable, but the estimate itself draws on the full real woods data at this site rather than an arbitrary third of it.
+
+Skipping `group_id` and filtering by `site_id` alone wouldn't go unnoticed: `estimate_carbon_stock()` checks that every core contributing to a fitted year shares one land use, and stops with an error naming the land uses involved ("more than one land use across cores...") rather than silently mixing them.
 
 ## Aber: the same lesson, a different site
 
-Aber shows the same pattern on a smaller scale - two locations, two land uses:
+Aber shows the same pattern on a smaller scale - two locations, two land uses, each its own group:
 
 ```{r aber-inspect}
-unique(dt_soilc_examples[site_id == "Aber", .(loc_id, u)])
+unique(dt_soilc_examples[site_id == "ELUM_Aber", .(loc_id, u, group_id)])
 ```
 
-The fix is the same one used for E. Drayton:
+Neither land use here spans more than one location, so `group_id` and `loc_id` pick out the same rows either way - but reaching for `group_id` first is the more useful habit, since it works identically whether a land use turns out to span one location or several:
 
 ```{r aber-fit}
 #| cache: true
-l_aber <- split_one_site(dt_soilc_examples, "Aber", this_loc_id = "Aber_24C")
+l_aber <- split_one_site(
+  dt_soilc_examples,
+  this_group_id = "ELUM_Aber_grass"
+)
 soc_aber <- suppressWarnings(
   socca(l_aber$dt_obs, l_aber$dt_core, l_aber$dt_site)
 )

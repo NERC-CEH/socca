@@ -9,9 +9,9 @@
 #     clean data
 #   - E_Drayton_3: a different real site *and* land use (woods) with a
 #     genuine 3-depth profile per core - only findable by filtering to one
-#     loc_id, since site_id "E. Drayton" as a whole spans several loc_ids
-#     with different land uses (real subplot heterogeneity, not a data
-#     error - see split_dt_soilc_one_site()'s own comment)
+#     loc_id, since site_id "ELUM_E._Drayton" as a whole spans several
+#     loc_ids with different land uses (real subplot heterogeneity, not a
+#     data error - see split_dt_soilc_one_site()'s own comment)
 #   - Aber: a real site-year that genuinely mixes land uses across cores -
 #     confirms the existing validation fires on real messy data, not just a
 #     synthetic fixture
@@ -29,8 +29,12 @@
 
 test_that("estimate_carbon_stock() fits a different real site cleanly (GREEN, crops)", {
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
-  parts <- split_dt_soilc_one_site(dt_soilc, "GREEN")
-  soc <- suppressWarnings(socca(parts$dt_obs, parts$dt_core, parts$dt_site))
+  l_green <- split_dt_soilc_one_site(dt_soilc, "ELUM_GREEN")
+  soc <- suppressWarnings(socca(
+    l_green$dt_obs,
+    l_green$dt_core,
+    l_green$dt_site
+  ))
 
   set.seed(586)
   fit <- estimate_carbon_stock(soc, t = 2012, psi = 0, n_iter = 300)
@@ -45,13 +49,21 @@ test_that("estimate_carbon_stock() fits a different real site cleanly (GREEN, cr
 
 test_that("estimate_carbon_stock() fits a different real site and land use cleanly (E_Drayton_3, woods)", {
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
-  parts <- split_dt_soilc_one_site(dt_soilc, "E. Drayton", "E_Drayton_3")
+  l_edray <- split_dt_soilc_one_site(
+    dt_soilc,
+    "ELUM_E._Drayton",
+    "ELUM_E._Drayton_E_Drayton_3"
+  )
   # confirms this loc_id is genuinely a single land use with a real
   # multi-depth profile, not an assumption about the fixture
-  expect_equal(unique(parts$dt_core$u), "woods")
-  expect_gte(data.table::uniqueN(parts$dt_obs$z), 3)
+  expect_equal(unique(l_edray$dt_core$u), "woods")
+  expect_gte(data.table::uniqueN(l_edray$dt_obs$z), 3)
 
-  soc <- suppressWarnings(socca(parts$dt_obs, parts$dt_core, parts$dt_site))
+  soc <- suppressWarnings(socca(
+    l_edray$dt_obs,
+    l_edray$dt_core,
+    l_edray$dt_site
+  ))
 
   set.seed(586)
   fit <- estimate_carbon_stock(soc, t = 2012, psi = 0, n_iter = 300)
@@ -66,15 +78,15 @@ test_that("estimate_carbon_stock() fits a different real site and land use clean
 
 test_that("estimate_carbon_stock() errors clearly on a real site-year mixing land uses across cores (Aber)", {
   dt_soilc <- readRDS(test_path("fixtures", "dt_soilc.rds"))
-  parts <- split_dt_soilc_one_site(dt_soilc, "Aber")
+  l_aber <- split_dt_soilc_one_site(dt_soilc, "ELUM_Aber")
   # confirms this really is a genuine real-data mixed-land-use year, not an
   # assumption about the fixture
   expect_equal(
-    sort(unique(parts$dt_core[parts$dt_core$year == 2012, ]$u)),
+    sort(unique(l_aber$dt_core[l_aber$dt_core$year == 2012, ]$u)),
     c("crops", "grass")
   )
 
-  soc <- suppressWarnings(socca(parts$dt_obs, parts$dt_core, parts$dt_site))
+  soc <- suppressWarnings(socca(l_aber$dt_obs, l_aber$dt_core, l_aber$dt_site))
 
   expect_error(
     estimate_carbon_stock(soc, t = 2012, psi = 0, n_iter = 100),

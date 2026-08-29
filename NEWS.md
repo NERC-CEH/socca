@@ -1,3 +1,57 @@
+# socca 0.5.0
+
+* **All reference data (`data-raw/dt_soilc.rds`) has been through a
+  data-hygiene pass**, producing `data-raw/dt_soilc_clean.rds`
+  (`data-raw/clean_dt_soilc.R`), now the source for every bundled dataset
+  and derived quantity:
+  - Removed 110 byte-for-byte duplicate rows (all Countryside Survey) and
+    resolved 8 `core_id` key collisions (all RAC) where two different
+    depth profiles shared one identifier.
+  - The raw `survey` column is renamed to `study` (matching `dt_site`'s
+    own column name), removing a naming collision with `socca`'s own
+    `survey_id` concept and the manual rename every consumer previously
+    had to do.
+  - `site_id`/`loc_id` are now globally unique (prefixed by `study`, then
+    by the parent site) - previously, 286 `site_id`s collided between
+    Bradley (which reuses small sequential integers as its own zone IDs)
+    and unrelated surveys that independently assigned the same numbers,
+    and 67 `loc_id`s appeared under more than one `site_id`. A new
+    `group_id` column (`site_id` + `u`) identifies every distinct (site,
+    land use) combination, spanning as many `loc_id`s as share that land
+    use within the site - e.g. E. Drayton's three separate "woods"
+    locations all share one `group_id`, so they can be analysed together
+    rather than one `loc_id` at a time. Every "_id" column also has any
+    non-alphanumeric character (spaces, parentheses, slashes - e.g. study
+    "Easter Bush", site_id "E. Drayton", road-name site labels like "A452
+    (M42)") replaced with an underscore, since these are otherwise bad
+    practice in an identifier.
+  - A new `core_type` column (`"core"`/`"zone_composite"`) flags
+    Bradley's rows as the zone-composite estimates they are, rather than
+    leaving them indistinguishable from individual soil-core
+    measurements.
+  - `""` values in `region`/`land_use_sub` are now `NA`; `land_use_sub`
+    casing is normalised; `s_fei`/`S_fez`/`S_cz` are recomputed post-fix
+    (previously inconsistent for Bradley, and never computed at all for
+    Ward despite `rho_fe` being present).
+  - **Consequence: `dt_prior_stats_dSu` shifts slightly** (`mean_logS`
+    moves ~1-2% for every land use; `rough`/`pooled` lose exactly the 110
+    deduped rows) - re-derived from the cleaned data via
+    `data-raw/fit_priors_dSu.R`, same method as v0.4.0. `soc_EB` is
+    otherwise unchanged in substance (same 2,197 observations/375 cores;
+    3 rows gain a previously-inexplicably-missing `s_fei`/`s_ci` value).
+    `dt_soilc_examples` and `vignette("building-a-socca-object")` are
+    updated for the new IDs (e.g. `"GREEN"` -> `"ELUM_GREEN"`) - and
+    Chimney Meadows' worked example no longer needs a `this_survey`
+    disambiguation argument, since short site codes no longer collide
+    across studies now that `site_id` is already study-qualified. The
+    vignette's E. Drayton example now fits `group_id`'s three separate
+    real "woods" locations *together* (27 observations, 9 cores) rather
+    than picking just one of them (9 observations, 3 cores) and
+    discarding the rest - the whole reason `group_id` exists.
+  - `tests/testthat/fixtures/dt_soilc.rds` regenerated from the cleaned
+    data; the original `data-raw/dt_soilc.rds` is unchanged and kept
+    alongside as the raw, pre-cleaning provenance record.
+
 # socca 0.4.1
 
 * Added a new vignette, "Building a socca object from raw data"

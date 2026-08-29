@@ -6,10 +6,11 @@
 \title{Raw multi-site example data for building \code{socca} objects}
 \format{
 A data.table, one row per depth interval per core: \code{site_id},
-\code{site}, \code{survey}, \code{region}, \code{lon}, \code{lat}, \code{loc_id}, \code{core_id},
-\code{year}, \code{land_use}, \code{land_use_sub}, \code{u}, \code{i}, \code{z}, \code{d}, \code{rho_fe},
-\code{rho_c}, \code{f_obs}, plus derived cumulative-stock columns (\code{s_fei},
-\code{S_fez}, \code{s_ci}, \code{S_cz}, \code{z2}).
+\code{site}, \code{study}, \code{region}, \code{lon}, \code{lat}, \code{loc_id}, \code{group_id},
+\code{core_id}, \code{core_type}, \code{year}, \code{land_use}, \code{land_use_sub},
+\code{land_use_sub_flag}, \code{u}, \code{i}, \code{z}, \code{d}, \code{rho_fe}, \code{rho_c}, \code{f_obs},
+plus derived cumulative-stock columns (\code{s_fei}, \code{S_fez}, \code{s_ci},
+\code{S_cz}, \code{z2}).
 }
 \source{
 \code{data-raw/dt_soilc_examples.R}
@@ -18,19 +19,23 @@ A data.table, one row per depth interval per core: \code{site_id},
 dt_soilc_examples
 }
 \description{
-A slice of \code{data-raw/dt_soilc.rds} (itself not bundled - see
+A slice of \code{data-raw/dt_soilc_clean.rds} (itself not bundled - see
 \code{data-raw/dt_soilc_examples.R}) for four real site_ids, kept in the
 same flat, one-row-per-depth-interval-per-core shape the full
 reference table has - not pre-split into \code{dt_obs}/\code{dt_core}/
 \code{dt_site}, and not pre-filtered to a single \code{loc_id} per site, so
 reshaping it is real content for \code{vignette("building-a-socca-object")}
 rather than already done. Deliberately structurally varied in
-realistic ways: Chimney Meadows (Ward survey) has a single \code{loc_id}
-and land use; GREEN's (ELUM survey) two \code{loc_id}s happen to share one
-land use; E. Drayton's and Aber's (both ELUM survey) \code{loc_id}s each
+realistic ways: Chimney Meadows (Ward study) has a single \code{loc_id}
+and land use; GREEN's (ELUM study) two \code{loc_id}s happen to share one
+land use; E. Drayton's and Aber's (both ELUM study) \code{loc_id}s each
 span more than one land use - real subplot heterogeneity, not a data
-error. See \code{split_dt_soilc_one_site()} in
-\code{tests/testthat/helper-dt_soilc.R} for the same splitting logic in
-test form.
+error. \code{group_id} (\code{site_id} + \code{u}) identifies each distinct
+(site, land use) combination, spanning as many \code{loc_id}s as share
+that land use within the site - e.g. E. Drayton's three separate
+"woods" locations all share one \code{group_id}, so they can be analysed
+together rather than one \code{loc_id} at a time. See
+\code{split_dt_soilc_one_site()} in \code{tests/testthat/helper-dt_soilc.R} for
+the same splitting logic in test form.
 }
 \keyword{datasets}

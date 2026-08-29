@@ -1,6 +1,7 @@
 # One-off script: pre-computes the prior statistics used by
 # get_priors()/get_priors_dSu(), bundled as package data (dt_prior_stats_dSu).
-# Run manually whenever data-raw/dt_soilc.rds changes; not sourced at
+# Run manually whenever data-raw/dt_soilc_clean.rds changes (regenerate it
+# from dt_soilc.rds via data-raw/clean_dt_soilc.R first); not sourced at
 # runtime.
 #
 # Fits a single hierarchical mixed model across all pooled raw depth-
@@ -73,7 +74,7 @@ z1 <- 0.8 # lower depth limit, m
 n_sim <- 20000 # draws for propagating fixed + random-effect uncertainty into S
 set.seed(586)
 
-dt <- readRDS("data-raw/dt_soilc.rds")
+dt <- readRDS("data-raw/dt_soilc_clean.rds")
 # exclude EB only, so the worked-example site doesn't inform its own prior
 # - NOT "& year != 2023" as this used to read: Bradley's `year` is NA for
 # every one of its 10,793 rows (a separate, unrelated data-quality issue),
@@ -81,7 +82,7 @@ dt <- readRDS("data-raw/dt_soilc.rds")
 # filter - so that clause was excluding the entire Bradley survey (41% of
 # the whole reference dataset) as an unintended side effect, not a
 # deliberate exclusion
-dt <- dt[site_id != "EB"]
+dt <- dt[site_id != "Easter_Bush_EB"]
 dt <- dt[!is.na(rho_c) & !is.na(z) & rho_c > 0]
 
 ctrl <- lmerControl(optimizer = "bobyqa")
