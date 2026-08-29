@@ -43,7 +43,11 @@
     updated for the new IDs (e.g. `"GREEN"` -> `"ELUM_GREEN"`) - and
     Chimney Meadows' worked example no longer needs a `this_survey`
     disambiguation argument, since short site codes no longer collide
-    across studies now that `site_id` is already study-qualified.
+    across studies now that `site_id` is already study-qualified. The
+    vignette's E. Drayton example now fits `group_id`'s three separate
+    real "woods" locations *together* (27 observations, 9 cores) rather
+    than picking just one of them (9 observations, 3 cores) and
+    discarding the rest - the whole reason `group_id` exists.
   - `tests/testthat/fixtures/dt_soilc.rds` regenerated from the cleaned
     data; the original `data-raw/dt_soilc.rds` is unchanged and kept
     alongside as the raw, pre-cleaning provenance record.

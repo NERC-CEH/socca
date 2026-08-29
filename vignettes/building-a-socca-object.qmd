@@ -47,8 +47,18 @@ Every row is one depth interval measured in one soil core. Some columns describe
 The steps are the same for every site, so it's worth writing once: filter down to one site (and, where needed, one sampling location within it), then pull out the three tables `socca()` expects.
 
 ```{r split-helper}
-split_one_site <- function(dt, this_site_id, this_loc_id = NULL) {
-  dt <- dt[site_id == this_site_id]
+split_one_site <- function(
+  dt,
+  this_site_id = NULL,
+  this_loc_id = NULL,
+  this_group_id = NULL
+) {
+  if (!is.null(this_site_id)) {
+    dt <- dt[site_id == this_site_id]
+  }
+  if (!is.null(this_group_id)) {
+    dt <- dt[group_id == this_group_id]
+  }
   if (!is.null(this_loc_id)) {
     dt <- dt[loc_id == this_loc_id]
   }
@@ -69,7 +79,7 @@ split_one_site <- function(dt, this_site_id, this_loc_id = NULL) {
 }
 ```
 
-Two things about these columns are worth flagging before diving in. First, the raw table's own source column (which study a site came from) is already named `study` here - that's the column name `socca()` actually expects, not a stylistic choice. Second, `site_id`/`loc_id` are already qualified by study (`"Ward_22"`, not the bare code `"22"` a fieldworker would have recorded) - short site/location codes on their own aren't always unique across different studies pooled into one table, and this data-hygiene pass resolves that once, for every consumer, rather than leaving it as something to check by hand each time.
+Three things about these columns are worth flagging before diving in. First, the raw table's own source column (which study a site came from) is already named `study` here - that's the column name `socca()` actually expects, not a stylistic choice. Second, `site_id`/`loc_id` are already qualified by study (`"Ward_22"`, not the bare code `"22"` a fieldworker would have recorded) - short site/location codes on their own aren't always unique across different studies pooled into one table, and this data-hygiene pass resolves that once, for every consumer, rather than leaving it as something to check by hand each time. Third, a `group_id` column identifies every (site, land use) combination directly - it's `site_id` plus land use, so it already spans however many `loc_id`s share that land use at a site, whether that's one or several. `split_one_site()`'s `this_group_id` argument filters to it; `this_loc_id` narrows further still, to one specific location, on the rarer occasion that's what's wanted instead of the pooled group.
 
 ## Chimney Meadows: the simplest case
 
@@ -109,10 +119,10 @@ plot(fit_chimney, type = "depth")
 GREEN is a cropland site from the ELUM study, surveyed in 2012, with two sampling locations. Before filtering by `site_id` alone, it's worth checking what land use each location actually records:
 
 ```{r green-inspect}
-unique(dt_soilc_examples[site_id == "ELUM_GREEN", .(loc_id, u)])
+unique(dt_soilc_examples[site_id == "ELUM_GREEN", .(loc_id, u, group_id)])
 ```
 
-Both locations agree - crops - so `site_id` alone is safe here. That's confirmed by checking, not assumed:
+Both locations agree - crops - so `site_id` alone is safe here (`group_id` would pick out the same two locations under `"ELUM_GREEN_crops"`, since there's only one land use to group in the first place). That's confirmed by checking, not assumed:
 
 ```{r green-fit}
 #| cache: true
@@ -136,17 +146,16 @@ plot(fit_green, type = "depth")
 The same check tells a different story at E. Drayton:
 
 ```{r edrayton-inspect}
-unique(dt_soilc_examples[site_id == "ELUM_E._Drayton", .(loc_id, u)])
+unique(dt_soilc_examples[site_id == "ELUM_E._Drayton", .(loc_id, u, group_id)])
 ```
 
-One `site_id` here covers five separate locations spanning three different land uses. That's real - different experimental plots at the same broad site, not a data error - but it means `site_id` alone isn't enough to isolate a single land use. Filtering to one location fixes it:
+One `site_id` here covers five separate locations spanning three different land uses - real subplot heterogeneity, not a data error. Filtering by `site_id` alone would mix land uses together. But three of these five locations are all genuinely `woods` - and all three should inform one estimate, not just whichever one happens to get picked. `group_id` identifies exactly that: every location at a site that shares one land use, however many there are:
 
 ```{r edrayton-fit}
 #| cache: true
 l_edrayton <- split_one_site(
   dt_soilc_examples,
-  "ELUM_E._Drayton",
-  this_loc_id = "ELUM_E._Drayton_E_Drayton_3"
+  this_group_id = "ELUM_E._Drayton_woods"
 )
 soc_edrayton <- suppressWarnings(
   socca(l_edrayton$dt_obs, l_edrayton$dt_core, l_edrayton$dt_site)
@@ -160,24 +169,25 @@ plot(fit_edrayton, type = "posterior")
 plot(fit_edrayton, type = "depth")
 ```
 
-Skipping that filtering step wouldn't go unnoticed: `estimate_carbon_stock()` checks that every core contributing to a fitted year shares one land use, and stops with an error naming the land uses involved ("more than one land use across cores...") rather than silently mixing them.
+The fitted object pools all nine cores across the three woods locations, not just three from a single one - `soc_edrayton$dt_core` still records each core's own `loc_id`, so which physical location contributed which observation stays traceable, but the estimate itself draws on the full real woods data at this site rather than an arbitrary third of it.
+
+Skipping `group_id` and filtering by `site_id` alone wouldn't go unnoticed: `estimate_carbon_stock()` checks that every core contributing to a fitted year shares one land use, and stops with an error naming the land uses involved ("more than one land use across cores...") rather than silently mixing them.
 
 ## Aber: the same lesson, a different site
 
-Aber shows the same pattern on a smaller scale - two locations, two land uses:
+Aber shows the same pattern on a smaller scale - two locations, two land uses, each its own group:
 
 ```{r aber-inspect}
-unique(dt_soilc_examples[site_id == "ELUM_Aber", .(loc_id, u)])
+unique(dt_soilc_examples[site_id == "ELUM_Aber", .(loc_id, u, group_id)])
 ```
 
-The fix is the same one used for E. Drayton:
+Neither land use here spans more than one location, so `group_id` and `loc_id` pick out the same rows either way - but reaching for `group_id` first is the more useful habit, since it works identically whether a land use turns out to span one location or several:
 
 ```{r aber-fit}
 #| cache: true
 l_aber <- split_one_site(
   dt_soilc_examples,
-  "ELUM_Aber",
-  this_loc_id = "ELUM_Aber_Aber_24C"
+  this_group_id = "ELUM_Aber_grass"
 )
 soc_aber <- suppressWarnings(
   socca(l_aber$dt_obs, l_aber$dt_core, l_aber$dt_site)
