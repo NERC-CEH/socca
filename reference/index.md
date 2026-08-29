@@ -46,6 +46,9 @@
   : Plot carbon density and fraction against depth for illustrative
   values
 
+- [`run_socca_app()`](https://nerc-ceh.github.io/socca/reference/run_socca_app.md)
+  : Launch the socca Shiny app
+
 - [`soc_EB`](https://nerc-ceh.github.io/socca/reference/soc_EB.md) :
 
   A real, single-site example `socca` object (Easter Bush)

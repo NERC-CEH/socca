@@ -12,6 +12,9 @@
 <url><loc>https://nerc-ceh.github.io/socca/index.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/news/index.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/build_dt_landuse.html</loc></url>
+<url><loc>https://nerc-ceh.github.io/socca/reference/convert_to_canonical.html</loc></url>
+<url><loc>https://nerc-ceh.github.io/socca/reference/derive_missing_obs_col.html</loc></url>
+<url><loc>https://nerc-ceh.github.io/socca/reference/dot-check_suggests.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/dt_prior_stats_dSu.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/dt_soilc_examples.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/estimate_baseline_carbon_stock.html</loc></url>
@@ -24,6 +27,7 @@
 <url><loc>https://nerc-ceh.github.io/socca/reference/get_priors_dSu.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/get_survey_obs.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/get_u_segments.html</loc></url>
+<url><loc>https://nerc-ceh.github.io/socca/reference/get_unit_choices.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/get_unsupported_stock_dSu.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/get_v_names_p_dSu.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/index.html</loc></url>
@@ -38,6 +42,7 @@
 <url><loc>https://nerc-ceh.github.io/socca/reference/plot_priors_dSu.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/plot_rho_by_z.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/run_or_cache_mcmc.html</loc></url>
+<url><loc>https://nerc-ceh.github.io/socca/reference/run_socca_app.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/soc_EB.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/socca-package.html</loc></url>
 <url><loc>https://nerc-ceh.github.io/socca/reference/socca.html</loc></url>
