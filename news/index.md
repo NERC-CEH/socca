@@ -1,5 +1,60 @@
 # Changelog
 
+## socca 0.6.1
+
+- Added a new vignette, “Using the socca Shiny app”
+  (`vignettes/using-the-shiny-app.qmd`), a step-by-step user guide to
+  the app added in 0.6.0 - the wizard’s seven steps and the Estimate
+  tab, written for someone using the app itself rather than reading its
+  code. A companion to
+  [`vignette("building-a-socca-object")`](https://nerc-ceh.github.io/socca/articles/building-a-socca-object.md),
+  which covers the same raw-data-to-estimate route in R code directly.
+
+## socca 0.6.0
+
+- **Added a Shiny app**, shipped with the package and launched via the
+  new exported
+  [`run_socca_app()`](https://nerc-ceh.github.io/socca/reference/run_socca_app.md)
+  (`inst/shinyApp/socca_app/`, following the same
+  [`system.file()`](https://rdrr.io/r/base/system.file.html) +
+  [`shiny::runApp()`](https://rdrr.io/pkg/shiny/man/runApp.html) pattern
+  as the sibling package `metamet`’s own shipped app). A standalone,
+  single-session tool - no login, no persistent shared database, nothing
+  kept between sessions except what’s explicitly downloaded:
+  - A 7-step wizard (`mod_build_socca.R`) walks from a raw, flat survey
+    file (or the bundled `dt_soilc_examples`, or an existing `socca`
+    object) through column mapping, land-use-vocabulary mapping, unit
+    conversion (ported from `soccatoa_app`’s real unit-conversion
+    logic - see the new internal `R/shiny_app_utils.R`), site/land-use
+    scope selection, and an optional land-use history, to a single
+    [`socca()`](https://nerc-ceh.github.io/socca/reference/socca.md)
+    call.
+  - An estimate tab (`mod_estimate.R`) configures and runs either
+    [`estimate_carbon_stock()`](https://nerc-ceh.github.io/socca/reference/estimate_carbon_stock.md)
+    or (when a land-use history is available)
+    [`estimate_carbon_stock_change()`](https://nerc-ceh.github.io/socca/reference/estimate_carbon_stock_change.md),
+    and displays
+    [`print()`](https://rdrr.io/r/base/print.html)/[`summary()`](https://rdrr.io/r/base/summary.html)/
+    all four `plot(type = )` views, each downloadable, plus the fit
+    object, posterior draws, and a plain-text summary.
+  - Replaces the placeholder model functions `soccatoa_app` had reserved
+    for this purpose -
+    [`estimate_carbon_stock()`](https://nerc-ceh.github.io/socca/reference/estimate_carbon_stock.md)/
+    [`estimate_carbon_stock_change()`](https://nerc-ceh.github.io/socca/reference/estimate_carbon_stock_change.md)
+    are the real, already-validated functions, not the dummy GAM-based
+    placeholder that app shipped with.
+  - A depth-profile plot for the change model can only be shown for a
+    year that was actually surveyed (it needs that year’s own fitted
+    `beta_t*` parameter) - `t1`/`t2` are reporting years and need not be
+    real survey years at all, so the app only offers whichever of the
+    two actually was one, rather than erroring.
+  - The change model’s posterior-parameter choice defaults to `dS`
+    (there’s no single `S` for a change fit - only `S_from`/`S_to`/`dS`
+    plus per-land-use equilibrium stocks); the single-survey model
+    defaults to `S`.
+  - New `Suggests`: `shiny`, `shinydashboard`, `shinyjs`,
+    `shinycssloaders`, `units`.
+
 ## socca 0.5.0
 
 - **All reference data (`data-raw/dt_soilc.rds`) has been through a

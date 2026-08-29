@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@
     <li><a class="dropdown-item" href="../articles/dSu-model-reference.html">The dSu model: code reference</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-carbon-stock.html">Estimating carbon stock at a single point in time</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-change.html">Estimating change in soil organic carbon stock</a></li>
+    <li><a class="dropdown-item" href="../articles/using-the-shiny-app.html">Using the socca Shiny app</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -38,6 +39,22 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.1" id="socca-061">socca 0.6.1<a class="anchor" aria-label="anchor" href="#socca-061"></a></h2>
+<ul><li>Added a new vignette, “Using the socca Shiny app” (<code>vignettes/using-the-shiny-app.qmd</code>), a step-by-step user guide to the app added in 0.6.0 - the wizard’s seven steps and the Estimate tab, written for someone using the app itself rather than reading its code. A companion to <code><a href="../articles/building-a-socca-object.html">vignette("building-a-socca-object")</a></code>, which covers the same raw-data-to-estimate route in R code directly.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="socca-060">socca 0.6.0<a class="anchor" aria-label="anchor" href="#socca-060"></a></h2>
+<ul><li>
+<strong>Added a Shiny app</strong>, shipped with the package and launched via the new exported <code><a href="../reference/run_socca_app.html">run_socca_app()</a></code> (<code>inst/shinyApp/socca_app/</code>, following the same <code><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file()</a></code> + <code><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">shiny::runApp()</a></code> pattern as the sibling package <code>metamet</code>’s own shipped app). A standalone, single-session tool - no login, no persistent shared database, nothing kept between sessions except what’s explicitly downloaded:
+<ul><li>A 7-step wizard (<code>mod_build_socca.R</code>) walks from a raw, flat survey file (or the bundled <code>dt_soilc_examples</code>, or an existing <code>socca</code> object) through column mapping, land-use-vocabulary mapping, unit conversion (ported from <code>soccatoa_app</code>’s real unit-conversion logic - see the new internal <code>R/shiny_app_utils.R</code>), site/land-use scope selection, and an optional land-use history, to a single <code><a href="../reference/socca.html">socca()</a></code> call.</li>
+<li>An estimate tab (<code>mod_estimate.R</code>) configures and runs either <code><a href="../reference/estimate_carbon_stock.html">estimate_carbon_stock()</a></code> or (when a land-use history is available) <code><a href="../reference/estimate_carbon_stock_change.html">estimate_carbon_stock_change()</a></code>, and displays <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>/<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>/ all four <code>plot(type = )</code> views, each downloadable, plus the fit object, posterior draws, and a plain-text summary.</li>
+<li>Replaces the placeholder model functions <code>soccatoa_app</code> had reserved for this purpose - <code><a href="../reference/estimate_carbon_stock.html">estimate_carbon_stock()</a></code>/ <code><a href="../reference/estimate_carbon_stock_change.html">estimate_carbon_stock_change()</a></code> are the real, already-validated functions, not the dummy GAM-based placeholder that app shipped with.</li>
+<li>A depth-profile plot for the change model can only be shown for a year that was actually surveyed (it needs that year’s own fitted <code>beta_t*</code> parameter) - <code>t1</code>/<code>t2</code> are reporting years and need not be real survey years at all, so the app only offers whichever of the two actually was one, rather than erroring.</li>
+<li>The change model’s posterior-parameter choice defaults to <code>dS</code> (there’s no single <code>S</code> for a change fit - only <code>S_from</code>/<code>S_to</code>/<code>dS</code> plus per-land-use equilibrium stocks); the single-survey model defaults to <code>S</code>.</li>
+<li>New <code>Suggests</code>: <code>shiny</code>, <code>shinydashboard</code>, <code>shinyjs</code>, <code>shinycssloaders</code>, <code>units</code>.</li>
+</ul></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="socca-050">socca 0.5.0<a class="anchor" aria-label="anchor" href="#socca-050"></a></h2>
 <ul><li>

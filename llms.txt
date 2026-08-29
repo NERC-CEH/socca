@@ -111,3 +111,5 @@ print(soc)
   time](https://nerc-ceh.github.io/socca/articles/estimating-carbon-stock.md):
 - [Estimating change in soil organic carbon
   stock](https://nerc-ceh.github.io/socca/articles/estimating-change.md):
+- [Using the socca Shiny
+  app](https://nerc-ceh.github.io/socca/articles/using-the-shiny-app.md):
