@@ -117,8 +117,10 @@ majority_lu <- dt[
   .(land_use_sub, land_use)
 ][order(-N)][, .SD[1], land_use_sub]
 lu_lookup <- setNames(majority_lu$land_use, majority_lu$land_use_sub)
-dt[, land_use_sub_flag := !is.na(land_use_sub) &
-  land_use != lu_lookup[land_use_sub]]
+dt[,
+  land_use_sub_flag := !is.na(land_use_sub) &
+    land_use != lu_lookup[land_use_sub]
+]
 
 # --- 7. rename survey -> study, then 6. rebuild IDs on top of it --------
 setnames(dt, "survey", "study")
