@@ -16,8 +16,15 @@
     Bradley (which reuses small sequential integers as its own zone IDs)
     and unrelated surveys that independently assigned the same numbers,
     and 67 `loc_id`s appeared under more than one `site_id`. A new
-    `group_id` column further guarantees one land use per group by
-    construction.
+    `group_id` column (`site_id` + `u`) identifies every distinct (site,
+    land use) combination, spanning as many `loc_id`s as share that land
+    use within the site - e.g. E. Drayton's three separate "woods"
+    locations all share one `group_id`, so they can be analysed together
+    rather than one `loc_id` at a time. Every "_id" column also has any
+    non-alphanumeric character (spaces, parentheses, slashes - e.g. study
+    "Easter Bush", site_id "E. Drayton", road-name site labels like "A452
+    (M42)") replaced with an underscore, since these are otherwise bad
+    practice in an identifier.
   - A new `core_type` column (`"core"`/`"zone_composite"`) flags
     Bradley's rows as the zone-composite estimates they are, rather than
     leaving them indistinguishable from individual soil-core

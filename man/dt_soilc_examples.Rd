@@ -30,8 +30,12 @@ realistic ways: Chimney Meadows (Ward study) has a single \code{loc_id}
 and land use; GREEN's (ELUM study) two \code{loc_id}s happen to share one
 land use; E. Drayton's and Aber's (both ELUM study) \code{loc_id}s each
 span more than one land use - real subplot heterogeneity, not a data
-error. See \code{split_dt_soilc_one_site()} in
-\code{tests/testthat/helper-dt_soilc.R} for the same splitting logic in
-test form.
+error. \code{group_id} (\code{site_id} + \code{u}) identifies each distinct
+(site, land use) combination, spanning as many \code{loc_id}s as share
+that land use within the site - e.g. E. Drayton's three separate
+"woods" locations all share one \code{group_id}, so they can be analysed
+together rather than one \code{loc_id} at a time. See
+\code{split_dt_soilc_one_site()} in \code{tests/testthat/helper-dt_soilc.R} for
+the same splitting logic in test form.
 }
 \keyword{datasets}

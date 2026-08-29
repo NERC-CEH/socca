@@ -48,9 +48,13 @@
 #' and land use; GREEN's (ELUM study) two `loc_id`s happen to share one
 #' land use; E. Drayton's and Aber's (both ELUM study) `loc_id`s each
 #' span more than one land use - real subplot heterogeneity, not a data
-#' error. See `split_dt_soilc_one_site()` in
-#' `tests/testthat/helper-dt_soilc.R` for the same splitting logic in
-#' test form.
+#' error. `group_id` (`site_id` + `u`) identifies each distinct
+#' (site, land use) combination, spanning as many `loc_id`s as share
+#' that land use within the site - e.g. E. Drayton's three separate
+#' "woods" locations all share one `group_id`, so they can be analysed
+#' together rather than one `loc_id` at a time. See
+#' `split_dt_soilc_one_site()` in `tests/testthat/helper-dt_soilc.R` for
+#' the same splitting logic in test form.
 #'
 #' @format A data.table, one row per depth interval per core: `site_id`,
 #'   `site`, `study`, `region`, `lon`, `lat`, `loc_id`, `group_id`,

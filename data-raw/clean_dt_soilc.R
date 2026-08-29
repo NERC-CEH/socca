@@ -35,10 +35,14 @@
 #     appear under more than one site_id) - confirmed to be small,
 #     reused sequential numbers (e.g. loc_id "1"), not genuine ambiguity.
 #     Prefixing each ID with its parent's own (already-disambiguated) ID
-#     resolves both directly. A new group_id (loc_id + u - loc_id already
-#     fully qualifies site_id, so it isn't repeated) further guarantees a
-#     single land use per group by construction, directly answering the
-#     brief: "locations within sites with the same land use." Some of the
+#     resolves both directly. A new group_id (site_id + u) identifies every
+#     distinct (site, land use) combination, spanning as many loc_ids as
+#     share that land use within the site - e.g. E. Drayton's three
+#     separate "woods" locations (loc_ids E_Drayton_3/4/5) get one shared
+#     group_id, so they can be analysed together rather than one at a
+#     time. Guaranteed single-land-use by construction (u is part of the
+#     key), directly answering the brief: "locations within sites with the
+#     same land use." Some of the
 #     raw values these new IDs are built from carry characters that are
 #     bad practice in an identifier - spaces (study "Easter Bush", site_id
 #     "E. Drayton"), and parentheses/slashes from road-name site labels
@@ -120,7 +124,7 @@ dt[, land_use_sub_flag := !is.na(land_use_sub) &
 setnames(dt, "survey", "study")
 dt[, site_id := paste(study, site_id, sep = "_")]
 dt[, loc_id := paste(site_id, loc_id, sep = "_")]
-dt[, group_id := paste(loc_id, u, sep = "_")]
+dt[, group_id := paste(site_id, u, sep = "_")]
 
 # non-alphanumeric characters (spaces, parentheses, slashes, ...) in an
 # "_id" column are bad practice - strip them from the ID columns only,
