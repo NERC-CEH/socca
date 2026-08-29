@@ -19,6 +19,12 @@ ui <- dashboardPage(
         tabName = "estimate",
         icon = icon("chart-line")
       )
+    ),
+    tags$ul(
+      class = "sidebar-menu",
+      tags$li(
+        actionLink("exit_app", tagList(icon("power-off"), tags$span("Exit")))
+      )
     )
   ),
   dashboardBody(
@@ -57,6 +63,10 @@ server <- function(input, output, session) {
     if (!is.null(rv_shared$soc)) {
       shinyjs::enable(selector = "a[data-value='estimate']")
     }
+  })
+
+  observeEvent(input$exit_app, {
+    stopApp()
   })
 }
 

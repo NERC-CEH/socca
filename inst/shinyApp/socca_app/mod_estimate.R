@@ -22,6 +22,7 @@ mod_estimate_ui <- function(id) {
       ),
       uiOutput(ns("soc_summary_ui")),
       uiOutput(ns("configure_ui")),
+      uiOutput(ns("run_status_ui")),
       shinycssloaders::withSpinner(uiOutput(ns("results_ui")))
     )
   )
@@ -31,7 +32,7 @@ mod_estimate_server <- function(id, rv_shared) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
-    rv <- reactiveValues(fit = NULL)
+    rv <- reactiveValues(fit = NULL, running = FALSE)
 
     output$has_object <- reactive({
       !is.null(rv_shared$soc) || !is.null(rv$fit)
@@ -146,7 +147,8 @@ mod_estimate_server <- function(id, rv_shared) {
         numericInput(
           ns("n_iter"),
           "n_iter (MCMC iterations)",
-          value = 8000
+          value = 8000,
+          step = 5000
         ),
         helpText(
           "Package default for final results: 36,000 (single) / 60,000 (change) - ",
@@ -171,45 +173,88 @@ mod_estimate_server <- function(id, rv_shared) {
       )
     })
 
+    output$run_status_ui <- renderUI({
+      if (isTRUE(rv$running)) {
+        div(
+          style = "color:#1565c0;font-weight:bold;margin:10px 0;",
+          "Estimating - please wait..."
+        )
+      }
+    })
+
     observeEvent(input$run, {
       req(rv_shared$soc)
+
+      # Capture everything the fit needs as plain values now, before
+      # deferring - the delayed block below runs outside this observer's
+      # own reactive context, so it can't read input$... directly.
+      soc_to_fit <- rv_shared$soc
+      this_model <- input$model
+      this_t <- input$t
+      this_t1 <- input$t1
+      this_t2 <- input$t2
+      this_psi <- input$psi
+      this_z1 <- input$z1
+      this_prior_type <- input$prior_type
+      this_n_iter <- input$n_iter
+
+      # Clear old results and show "Estimating..." immediately, *then*
+      # defer the actual (blocking) fit until after the next UI flush via
+      # session$onFlushed() - within one observer, Shiny can't send the
+      # "cleared" state to the browser until the whole observer finishes,
+      # so without this the results panel would just seem to freeze rather
+      # than visibly clear first. (shinyjs::delay() looks like the same
+      # idea but actually round-trips through client-side JS to work -
+      # onFlushed() does the equivalent entirely server-side.)
+      rv$fit <- NULL
+      rv$running <- TRUE
       shinyjs::disable(ns("run"))
-      on.exit(shinyjs::enable(ns("run")))
 
-      fit <- tryCatch(
-        {
-          set.seed(586)
-          if (identical(input$model, "change")) {
-            estimate_carbon_stock_change(
-              rv_shared$soc,
-              t1 = input$t1,
-              t2 = input$t2,
-              psi = input$psi,
-              z1 = input$z1,
-              prior_type = input$prior_type,
-              n_iter = input$n_iter
-            )
-          } else {
-            estimate_carbon_stock(
-              rv_shared$soc,
-              t = as.numeric(input$t),
-              psi = input$psi,
-              z1 = input$z1,
-              prior_type = input$prior_type,
-              n_iter = input$n_iter
-            )
+      session$onFlushed(
+        function() {
+          fit <- tryCatch(
+            {
+              set.seed(586)
+              if (identical(this_model, "change")) {
+                estimate_carbon_stock_change(
+                  soc_to_fit,
+                  t1 = this_t1,
+                  t2 = this_t2,
+                  psi = this_psi,
+                  z1 = this_z1,
+                  prior_type = this_prior_type,
+                  n_iter = this_n_iter
+                )
+              } else {
+                estimate_carbon_stock(
+                  soc_to_fit,
+                  t = as.numeric(this_t),
+                  psi = this_psi,
+                  z1 = this_z1,
+                  prior_type = this_prior_type,
+                  n_iter = this_n_iter
+                )
+              }
+            },
+            error = function(e) {
+              showNotification(
+                conditionMessage(e),
+                type = "error",
+                duration = NULL
+              )
+              NULL
+            }
+          )
+
+          if (!is.null(fit)) {
+            rv$fit <- fit
+            rv_shared$fit <- fit
           }
+          rv$running <- FALSE
+          shinyjs::enable(ns("run"))
         },
-        error = function(e) {
-          showNotification(conditionMessage(e), type = "error", duration = NULL)
-          NULL
-        }
+        once = TRUE
       )
-
-      if (!is.null(fit)) {
-        rv$fit <- fit
-        rv_shared$fit <- fit
-      }
     })
 
     # ---- Results ----
@@ -218,10 +263,13 @@ mod_estimate_server <- function(id, rv_shared) {
       fit <- rv$fit
       is_change <- identical(fit$settings$model, "dSu")
 
+      # "S" alone isn't a valid parameter for a change-model fit (it has no
+      # single S - only S_from/S_to/dS, plus per-land-use equilibrium
+      # stocks) - offering it here would error the moment it's plotted.
       v_param_choices <- if (is_change) {
-        c("S" = "S", "dS" = "dS", "show all" = "__all__")
+        c("dS" = "dS", "S (t1)" = "S_from", "S (t2)" = "S_to")
       } else {
-        c("S" = "S", "show all" = "__all__")
+        c("S" = "S", "beta" = "beta", "gamma" = "gamma")
       }
 
       tagList(
@@ -255,16 +303,31 @@ mod_estimate_server <- function(id, rv_shared) {
         },
         h5("Depth profile"),
         if (is_change) {
-          radioButtons(
-            ns("depth_t"),
-            "Year",
-            choiceNames = list(
-              paste0("t1 (", fit$settings$t1, ")"),
-              paste0("t2 (", fit$settings$t2, ")")
-            ),
-            choiceValues = list(fit$settings$t1, fit$settings$t2),
-            inline = TRUE
+          # A depth profile can only be drawn for a year that was actually
+          # surveyed and fitted (it needs that year's own beta_t{year}
+          # parameter) - t1/t2 are reporting years and don't have to be
+          # real survey years at all (that's the whole point of the
+          # change model), so only offer whichever of t1/t2 actually is one.
+          v_depth_years <- intersect(
+            c(fit$settings$t1, fit$settings$t2),
+            fit$settings$v_year
           )
+          if (length(v_depth_years) == 0) {
+            p(
+              "Neither t1 nor t2 was an actual survey year for this fit - ",
+              "no depth profile is available to show."
+            )
+          } else {
+            radioButtons(
+              ns("depth_t"),
+              "Year",
+              choiceNames = lapply(v_depth_years, function(y) {
+                paste0(if (y == fit$settings$t1) "t1" else "t2", " (", y, ")")
+              }),
+              choiceValues = as.list(v_depth_years),
+              inline = TRUE
+            )
+          }
         },
         plotOutput(ns("plot_depth")),
         downloadButton(ns("download_depth_png"), "Download depth plot (.png)"),
@@ -302,12 +365,7 @@ mod_estimate_server <- function(id, rv_shared) {
     output$plot_trace <- renderPlot(plot(rv$fit, type = "trace"))
     output$plot_posterior <- renderPlot({
       req(input$posterior_param)
-      this_param <- if (identical(input$posterior_param, "__all__")) {
-        NULL
-      } else {
-        input$posterior_param
-      }
-      plot(rv$fit, type = "posterior", param = this_param)
+      plot(rv$fit, type = "posterior", param = input$posterior_param)
     })
     output$plot_trajectory <- renderPlot(plot(rv$fit, type = "trajectory"))
     output$plot_depth <- renderPlot({
@@ -332,14 +390,13 @@ mod_estimate_server <- function(id, rv_shared) {
     output$download_posterior_png <- downloadHandler(
       filename = function() "posterior.png",
       content = function(file) {
-        this_param <- if (identical(input$posterior_param, "__all__")) {
-          NULL
-        } else {
-          input$posterior_param
-        }
         ggplot2::ggsave(
           file,
-          plot = plot(rv$fit, type = "posterior", param = this_param),
+          plot = plot(
+            rv$fit,
+            type = "posterior",
+            param = input$posterior_param
+          ),
           width = 8,
           height = 6
         )
@@ -360,10 +417,11 @@ mod_estimate_server <- function(id, rv_shared) {
       filename = function() "depth.png",
       content = function(file) {
         is_change <- identical(rv$fit$settings$model, "dSu")
-        p <- if (is_change) {
-          plot(rv$fit, type = "depth", param = input$depth_t)
+        if (is_change) {
+          req(input$depth_t)
+          p <- plot(rv$fit, type = "depth", param = input$depth_t)
         } else {
-          plot(rv$fit, type = "depth")
+          p <- plot(rv$fit, type = "depth")
         }
         ggplot2::ggsave(file, plot = p, width = 8, height = 6)
       }
