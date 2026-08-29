@@ -35,9 +35,10 @@
 #     appear under more than one site_id) - confirmed to be small,
 #     reused sequential numbers (e.g. loc_id "1"), not genuine ambiguity.
 #     Prefixing each ID with its parent's own (already-disambiguated) ID
-#     resolves both directly. A new group_id further guarantees a single
-#     land use per group by construction, directly answering the brief:
-#     "locations within sites with the same land use."
+#     resolves both directly. A new group_id (loc_id + u - loc_id already
+#     fully qualifies site_id, so it isn't repeated) further guarantees a
+#     single land use per group by construction, directly answering the
+#     brief: "locations within sites with the same land use."
 #  7. The raw "survey" column is renamed to "study", matching dt_site$study
 #     and removing the need for every consumer to rename it by hand.
 #  8. Bradley's rows are zone-composite estimates broadcast across many
@@ -108,7 +109,7 @@ dt[, land_use_sub_flag := !is.na(land_use_sub) &
 setnames(dt, "survey", "study")
 dt[, site_id := paste(study, site_id, sep = "_")]
 dt[, loc_id := paste(site_id, loc_id, sep = "_")]
-dt[, group_id := paste(site_id, loc_id, u, sep = "_")]
+dt[, group_id := paste(loc_id, u, sep = "_")]
 
 # --- 8. flag Bradley's zone-composite rows -------------------------------
 dt[, core_type := fifelse(study == "Bradley", "zone_composite", "core")]
