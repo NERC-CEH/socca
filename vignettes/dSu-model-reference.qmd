@@ -21,7 +21,7 @@ set.seed(586)
 
 ## Purpose of this page
 
-This page documents the model behind `estimate_carbon_stock_change()` — its logic, terminology, and naming conventions — as a standalone reference, independent of any one dataset or analysis. It's deliberately more technical than a getting-started guide: think of it as model documentation, not a tutorial.
+This page documents the model behind `estimate_carbon_stock_change()` — its logic, terminology, and naming conventions — as a standalone reference, independent of any one dataset or analysis. It's deliberately more technical than a getting-started guide: think of it as model documentation, not a tutorial. For a plain-language introduction to the underlying science first, with no code, see `vignette("luc-soil-carbon-model")`; for the full symbol/unit glossary used here, see `vignette("notation-and-units")`.
 
 The "dSu" name refers to the model's role: estimating **d**elta-**S** (the *change* in soil carbon stock) as a function of land-**u**se history. It handles any number of land-use categories and any number of surveys, including more than one survey in the same year.
 

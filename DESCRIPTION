@@ -1,6 +1,6 @@
 Package: socca
 Title: Soil Organic Carbon Change Analysis
-Version: 0.6.1
+Version: 0.6.2
 Authors@R:
     person("Peter", "Levy", email = "plevy@ceh.ac.uk",
            role = c("aut", "cre", "cph"),

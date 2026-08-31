@@ -8,12 +8,14 @@ new_socca(dt_obs, dt_core, dt_site, dt_landuse = NULL, dt_methods = NULL)
 }
 \arguments{
 \item{dt_obs}{Depth-interval measurements, one row per depth interval per
-core: \code{core_id}, \code{i} (interval sequence), \code{z} (depth at bottom of
-interval, m), \code{d} (interval thickness, m), \code{rho_fe} (fine-earth density,
-kg/m^3), \code{rho_c} (carbon density, kg C/m^3), \code{f_obs} (carbon fraction),
-plus any derived interval/cumulative stock columns. Always in canonical
-units (kg C/m^3, m) - unit conversion is an ingestion-time concern, not
-handled here.}
+core: \code{core_id}, \code{i} (interval sequence), \code{z} (depth of the interval's
+\emph{midpoint}, m - not its upper or lower edge, which raw data sometimes
+records instead; the depth-decay model this package fits is defined in
+terms of the midpoint), \code{d} (interval thickness, m), \code{rho_fe}
+(fine-earth density, kg/m^3), \code{rho_c} (carbon density, kg C/m^3),
+\code{f_obs} (carbon fraction), plus any derived interval/cumulative stock
+columns. Always in canonical units (kg C/m^3, m) - unit conversion is
+an ingestion-time concern, not handled here.}
 
 \item{dt_core}{One row per core: \code{core_id}, \code{year} (the year this core was
 sampled), \code{survey_id} (identifies the sampling occasion - optional; if

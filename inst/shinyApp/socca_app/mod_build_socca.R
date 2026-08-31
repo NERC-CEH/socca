@@ -51,7 +51,7 @@ dt_build_fields <- data.table::data.table(
   ),
   description = c(
     "core/sample identifier",
-    "depth of interval midpoint",
+    "depth of interval midpoint (not upper/lower edge)",
     "interval thickness",
     "fine-earth bulk density",
     "carbon density",

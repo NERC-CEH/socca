@@ -7,12 +7,14 @@
 #' should call [socca()] instead.
 #'
 #' @param dt_obs Depth-interval measurements, one row per depth interval per
-#'   core: `core_id`, `i` (interval sequence), `z` (depth at bottom of
-#'   interval, m), `d` (interval thickness, m), `rho_fe` (fine-earth density,
-#'   kg/m^3), `rho_c` (carbon density, kg C/m^3), `f_obs` (carbon fraction),
-#'   plus any derived interval/cumulative stock columns. Always in canonical
-#'   units (kg C/m^3, m) - unit conversion is an ingestion-time concern, not
-#'   handled here.
+#'   core: `core_id`, `i` (interval sequence), `z` (depth of the interval's
+#'   *midpoint*, m - not its upper or lower edge, which raw data sometimes
+#'   records instead; the depth-decay model this package fits is defined in
+#'   terms of the midpoint), `d` (interval thickness, m), `rho_fe`
+#'   (fine-earth density, kg/m^3), `rho_c` (carbon density, kg C/m^3),
+#'   `f_obs` (carbon fraction), plus any derived interval/cumulative stock
+#'   columns. Always in canonical units (kg C/m^3, m) - unit conversion is
+#'   an ingestion-time concern, not handled here.
 #' @param dt_core One row per core: `core_id`, `year` (the year this core was
 #'   sampled), `survey_id` (identifies the sampling occasion - optional; if
 #'   absent, derived as `as.character(year)`, the right default unless a
