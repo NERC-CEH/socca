@@ -1,8 +1,8 @@
 # Create a `socca` object
 
 Constructor for `socca` objects, the data structure `socca` functions
-use to represent one site's soil organic carbon stock observations and
-metadata. A `socca` object is a list of `data.table`s - see
+use to represent soil organic carbon stock observations and metadata. A
+`socca` object is a list of `data.table`s - see
 [`new_socca()`](https://nerc-ceh.github.io/socca/reference/new_socca.md)
 for what each one holds.
 
