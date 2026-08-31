@@ -5,7 +5,7 @@
 <!-- badges: end -->
 
 socca (Soil Organic Carbon Change Analysis) provides a data structure for
-one site's soil organic carbon stock observations and metadata, and
+soil organic carbon stock observations and metadata, and
 functions for estimating carbon stock and stock change under land-use
 change using a Bayesian exponential-approach-to-equilibrium model.
 

@@ -76,7 +76,7 @@ new_socca <- function(
 #' Create a `socca` object
 #'
 #' Constructor for `socca` objects, the data structure `socca` functions use
-#' to represent one site's soil organic carbon stock observations and
+#' to represent soil organic carbon stock observations and
 #' metadata. A `socca` object is a list of `data.table`s - see [new_socca()]
 #' for what each one holds.
 #'

@@ -58,7 +58,7 @@ A \code{socca} object.
 }
 \description{
 Constructor for \code{socca} objects, the data structure \code{socca} functions use
-to represent one site's soil organic carbon stock observations and
+to represent soil organic carbon stock observations and
 metadata. A \code{socca} object is a list of \code{data.table}s - see \code{\link[=new_socca]{new_socca()}}
 for what each one holds.
 }
