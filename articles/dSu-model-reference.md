@@ -16,7 +16,11 @@ This page documents the model behind
 — its logic, terminology, and naming conventions — as a standalone
 reference, independent of any one dataset or analysis. It’s deliberately
 more technical than a getting-started guide: think of it as model
-documentation, not a tutorial.
+documentation, not a tutorial. For a plain-language introduction to the
+underlying science first, with no code, see
+[`vignette("luc-soil-carbon-model")`](https://nerc-ceh.github.io/socca/articles/luc-soil-carbon-model.md);
+for the full symbol/unit glossary used here, see
+[`vignette("notation-and-units")`](https://nerc-ceh.github.io/socca/articles/notation-and-units.md).
 
 The “dSu” name refers to the model’s role: estimating **d**elta-**S**
 (the *change* in soil carbon stock) as a function of land-**u**se

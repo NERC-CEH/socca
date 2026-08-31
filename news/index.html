@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,8 @@
     <li><a class="dropdown-item" href="../articles/dSu-model-reference.html">The dSu model: code reference</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-carbon-stock.html">Estimating carbon stock at a single point in time</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-change.html">Estimating change in soil organic carbon stock</a></li>
+    <li><a class="dropdown-item" href="../articles/luc-soil-carbon-model.html">How soil carbon responds to land-use change</a></li>
+    <li><a class="dropdown-item" href="../articles/notation-and-units.html">Notation and units</a></li>
     <li><a class="dropdown-item" href="../articles/using-the-shiny-app.html">Using the socca Shiny app</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -39,6 +41,15 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.2" id="socca-062">socca 0.6.2<a class="anchor" aria-label="anchor" href="#socca-062"></a></h2>
+<ul><li>Added two short reference vignettes:
+<ul><li>“How soil carbon responds to land-use change” (<code>vignettes/luc-soil-carbon-model.qmd</code>) - the science behind <code><a href="../reference/estimate_carbon_stock_change.html">estimate_carbon_stock_change()</a></code> in plain terms, with no code and no measurement detail: what “equilibrium” means, why stock moves toward it exponentially rather than jumping, why the very first recorded period is held flat, and the model’s main simplifying assumptions. Cross-linked from <code><a href="../articles/dSu-model-reference.html">vignette("dSu-model-reference")</a></code> as the plain-language introduction to read first.</li>
+<li>“Notation and units” (<code>vignettes/notation-and-units.qmd</code>) - a single glossary of the symbols, code names, and SI units used throughout socca’s data and model (<code>z</code>, <code>rho_fe</code>, <code>f_obs</code>, <code>S</code>, <code>beta</code>, <code>gamma</code>, <code>psi</code>, <code>k</code>, and more), for the other vignettes to link back to instead of re-explaining notation each time.</li>
+</ul></li>
+<li>
+<strong>Corrected <code>dt_obs$z</code>’s documented meaning</strong>: <code><a href="../reference/new_socca.html">new_socca()</a></code>’s own roxygen (and everything that copied its wording - <code><a href="../articles/using-the-shiny-app.html">vignette("using-the-shiny-app")</a></code>’s column-mapping step, and the new “Notation and units” vignette above) said <code>z</code> was “depth at bottom of interval” - it’s actually each interval’s <em>midpoint</em> depth, which is what the depth-decay model this package fits is actually defined in terms of. A core section can equally well be recorded as an upper/lower depth pair instead; converting that to midpoint + thickness (<code>d</code>) at ingestion time is not yet handled by the Shiny app’s wizard (still midpoint-only) - a deferred follow-up, not done here. No computed results are affected by this fix - it corrects what the documentation claimed <code>z</code> meant, not any calculation.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.1" id="socca-061">socca 0.6.1<a class="anchor" aria-label="anchor" href="#socca-061"></a></h2>
 <ul><li>Added a new vignette, “Using the socca Shiny app” (<code>vignettes/using-the-shiny-app.qmd</code>), a step-by-step user guide to the app added in 0.6.0 - the wizard’s seven steps and the Estimate tab, written for someone using the app itself rather than reading its code. A companion to <code><a href="../articles/building-a-socca-object.html">vignette("building-a-socca-object")</a></code>, which covers the same raw-data-to-estimate route in R code directly.</li>

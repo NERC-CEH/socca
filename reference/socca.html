@@ -13,7 +13,7 @@ for what each one holds."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,6 +28,8 @@ for what each one holds."></head><body>
     <li><a class="dropdown-item" href="../articles/dSu-model-reference.html">The dSu model: code reference</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-carbon-stock.html">Estimating carbon stock at a single point in time</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-change.html">Estimating change in soil organic carbon stock</a></li>
+    <li><a class="dropdown-item" href="../articles/luc-soil-carbon-model.html">How soil carbon responds to land-use change</a></li>
+    <li><a class="dropdown-item" href="../articles/notation-and-units.html">Notation and units</a></li>
     <li><a class="dropdown-item" href="../articles/using-the-shiny-app.html">Using the socca Shiny app</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -73,12 +75,14 @@ for what each one holds.</p>
 
 <dl><dt id="arg-dt-obs">dt_obs<a class="anchor" aria-label="anchor" href="#arg-dt-obs"></a></dt>
 <dd><p>Depth-interval measurements, one row per depth interval per
-core: <code>core_id</code>, <code>i</code> (interval sequence), <code>z</code> (depth at bottom of
-interval, m), <code>d</code> (interval thickness, m), <code>rho_fe</code> (fine-earth density,
-kg/m^3), <code>rho_c</code> (carbon density, kg C/m^3), <code>f_obs</code> (carbon fraction),
-plus any derived interval/cumulative stock columns. Always in canonical
-units (kg C/m^3, m) - unit conversion is an ingestion-time concern, not
-handled here.</p></dd>
+core: <code>core_id</code>, <code>i</code> (interval sequence), <code>z</code> (depth of the interval's
+<em>midpoint</em>, m - not its upper or lower edge, which raw data sometimes
+records instead; the depth-decay model this package fits is defined in
+terms of the midpoint), <code>d</code> (interval thickness, m), <code>rho_fe</code>
+(fine-earth density, kg/m^3), <code>rho_c</code> (carbon density, kg C/m^3),
+<code>f_obs</code> (carbon fraction), plus any derived interval/cumulative stock
+columns. Always in canonical units (kg C/m^3, m) - unit conversion is
+an ingestion-time concern, not handled here.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

@@ -52,7 +52,12 @@ space:
 ```
 
 where $`\rho_{z0}`$ is the notional carbon density at the surface and
-$`\beta`$ (negative) is the rate of decline with depth.
+$`\beta`$ (negative) is the rate of decline with depth. $`z`$ here is
+each interval’s *midpoint* depth, not its upper or lower edge - a core
+section might equally well be recorded as an upper/lower depth pair, but
+this model is defined in terms of the midpoint (with the section’s
+thickness $`d`$ carried alongside it, rather than derived from the two
+edges).
 
 ``` r
 

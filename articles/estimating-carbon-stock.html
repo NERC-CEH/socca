@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,8 @@
     <li><a class="dropdown-item" href="../articles/dSu-model-reference.html">The dSu model: code reference</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-carbon-stock.html">Estimating carbon stock at a single point in time</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-change.html">Estimating change in soil organic carbon stock</a></li>
+    <li><a class="dropdown-item" href="../articles/luc-soil-carbon-model.html">How soil carbon responds to land-use change</a></li>
+    <li><a class="dropdown-item" href="../articles/notation-and-units.html">Notation and units</a></li>
     <li><a class="dropdown-item" href="../articles/using-the-shiny-app.html">Using the socca Shiny app</a></li>
   </ul>
 </li>
@@ -92,7 +94,7 @@
 <p><span id="eq-depthmodel"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ρ</mi><mi>z</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ρ</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>β</mi><mi>z</mi><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
 \log(\rho_z) = \log(\rho_{z0}) + \beta z
  \qquad(1)</annotation></semantics></math></span></p>
-<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\rho_{z0}</annotation></semantics></math> is the notional carbon density at the surface and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> (negative) is the rate of decline with depth.</p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\rho_{z0}</annotation></semantics></math> is the notional carbon density at the surface and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> (negative) is the rate of decline with depth. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> here is each interval’s <em>midpoint</em> depth, not its upper or lower edge - a core section might equally well be recorded as an upper/lower depth pair, but this model is defined in terms of the midpoint (with the section’s thickness <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> carried alongside it, rather than derived from the two edges).</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">l_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_rho_by_z.html">plot_rho_by_z</a></span><span class="op">(</span><span class="op">)</span></span>

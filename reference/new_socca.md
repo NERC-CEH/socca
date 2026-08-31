@@ -19,12 +19,14 @@ new_socca(dt_obs, dt_core, dt_site, dt_landuse = NULL, dt_methods = NULL)
 - dt_obs:
 
   Depth-interval measurements, one row per depth interval per core:
-  `core_id`, `i` (interval sequence), `z` (depth at bottom of interval,
-  m), `d` (interval thickness, m), `rho_fe` (fine-earth density,
-  kg/m^3), `rho_c` (carbon density, kg C/m^3), `f_obs` (carbon
-  fraction), plus any derived interval/cumulative stock columns. Always
-  in canonical units (kg C/m^3, m) - unit conversion is an
-  ingestion-time concern, not handled here.
+  `core_id`, `i` (interval sequence), `z` (depth of the interval's
+  *midpoint*, m - not its upper or lower edge, which raw data sometimes
+  records instead; the depth-decay model this package fits is defined in
+  terms of the midpoint), `d` (interval thickness, m), `rho_fe`
+  (fine-earth density, kg/m^3), `rho_c` (carbon density, kg C/m^3),
+  `f_obs` (carbon fraction), plus any derived interval/cumulative stock
+  columns. Always in canonical units (kg C/m^3, m) - unit conversion is
+  an ingestion-time concern, not handled here.
 
 - dt_core:
 

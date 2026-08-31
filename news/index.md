@@ -1,5 +1,37 @@
 # Changelog
 
+## socca 0.6.2
+
+- Added two short reference vignettes:
+  - “How soil carbon responds to land-use change”
+    (`vignettes/luc-soil-carbon-model.qmd`) - the science behind
+    [`estimate_carbon_stock_change()`](https://nerc-ceh.github.io/socca/reference/estimate_carbon_stock_change.md)
+    in plain terms, with no code and no measurement detail: what
+    “equilibrium” means, why stock moves toward it exponentially rather
+    than jumping, why the very first recorded period is held flat, and
+    the model’s main simplifying assumptions. Cross-linked from
+    [`vignette("dSu-model-reference")`](https://nerc-ceh.github.io/socca/articles/dSu-model-reference.md)
+    as the plain-language introduction to read first.
+  - “Notation and units” (`vignettes/notation-and-units.qmd`) - a single
+    glossary of the symbols, code names, and SI units used throughout
+    socca’s data and model (`z`, `rho_fe`, `f_obs`, `S`, `beta`,
+    `gamma`, `psi`, `k`, and more), for the other vignettes to link back
+    to instead of re-explaining notation each time.
+- **Corrected `dt_obs$z`’s documented meaning**:
+  [`new_socca()`](https://nerc-ceh.github.io/socca/reference/new_socca.md)’s
+  own roxygen (and everything that copied its wording -
+  [`vignette("using-the-shiny-app")`](https://nerc-ceh.github.io/socca/articles/using-the-shiny-app.md)’s
+  column-mapping step, and the new “Notation and units” vignette above)
+  said `z` was “depth at bottom of interval” - it’s actually each
+  interval’s *midpoint* depth, which is what the depth-decay model this
+  package fits is actually defined in terms of. A core section can
+  equally well be recorded as an upper/lower depth pair instead;
+  converting that to midpoint + thickness (`d`) at ingestion time is not
+  yet handled by the Shiny app’s wizard (still midpoint-only) - a
+  deferred follow-up, not done here. No computed results are affected by
+  this fix - it corrects what the documentation claimed `z` meant, not
+  any calculation.
+
 ## socca 0.6.1
 
 - Added a new vignette, “Using the socca Shiny app”

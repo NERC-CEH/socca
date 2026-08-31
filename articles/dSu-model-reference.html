@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,8 @@
     <li><a class="dropdown-item" href="../articles/dSu-model-reference.html">The dSu model: code reference</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-carbon-stock.html">Estimating carbon stock at a single point in time</a></li>
     <li><a class="dropdown-item" href="../articles/estimating-change.html">Estimating change in soil organic carbon stock</a></li>
+    <li><a class="dropdown-item" href="../articles/luc-soil-carbon-model.html">How soil carbon responds to land-use change</a></li>
+    <li><a class="dropdown-item" href="../articles/notation-and-units.html">Notation and units</a></li>
     <li><a class="dropdown-item" href="../articles/using-the-shiny-app.html">Using the socca Shiny app</a></li>
   </ul>
 </li>
@@ -81,7 +83,7 @@
 </div>
 <section class="level2"><h2 id="purpose-of-this-page">Purpose of this page<a class="anchor" aria-label="anchor" href="#purpose-of-this-page"></a>
 </h2>
-<p>This page documents the model behind <code><a href="../reference/estimate_carbon_stock_change.html">estimate_carbon_stock_change()</a></code> — its logic, terminology, and naming conventions — as a standalone reference, independent of any one dataset or analysis. It’s deliberately more technical than a getting-started guide: think of it as model documentation, not a tutorial.</p>
+<p>This page documents the model behind <code><a href="../reference/estimate_carbon_stock_change.html">estimate_carbon_stock_change()</a></code> — its logic, terminology, and naming conventions — as a standalone reference, independent of any one dataset or analysis. It’s deliberately more technical than a getting-started guide: think of it as model documentation, not a tutorial. For a plain-language introduction to the underlying science first, with no code, see <code><a href="../articles/luc-soil-carbon-model.html">vignette("luc-soil-carbon-model")</a></code>; for the full symbol/unit glossary used here, see <code><a href="../articles/notation-and-units.html">vignette("notation-and-units")</a></code>.</p>
 <p>The “dSu” name refers to the model’s role: estimating <strong>d</strong>elta-<strong>S</strong> (the <em>change</em> in soil carbon stock) as a function of land-<strong>u</strong>se history. It handles any number of land-use categories and any number of surveys, including more than one survey in the same year.</p>
 </section><section class="level2"><h2 id="the-model-in-one-paragraph">The model in one paragraph<a class="anchor" aria-label="anchor" href="#the-model-in-one-paragraph"></a>
 </h2>
