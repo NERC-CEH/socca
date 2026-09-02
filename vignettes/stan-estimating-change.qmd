@@ -70,7 +70,6 @@ simple_data_setup <- function(soc){
   # squish the data into a nice format
   dt <- socca:::get_survey_obs(soc, sdat$v_year)
 
-
   sdat$sigma <- mean(dt$f_obs, na.rm = TRUE) * 0.1
 
   sdat$z <- dt$z
@@ -150,7 +149,7 @@ fit <- mm$sample(
 )
 ```
 
-Equivalent code in `rstan` (which runs much slowly on my machine).
+Equivalent code in `rstan` (which runs much slowly on my machine, so this chunk is set `eval=FALSE`^[Note that you can't just `eval=FALSE` the above and run the below as they present different object structures to the below code, so there's a bit more fiddling to do.]).
 
 ```{r rstancode, eval=FALSE}
 library(rstan)
@@ -178,8 +177,56 @@ bayesplot::mcmc_trace(fit$draws(var="v_logS_eq_u"))
 bayesplot::mcmc_trace(fit$draws(var="k"))
 ```
 
-## Comparison to `BayesianTools` model
+# Comparison to `BayesianTools` model
 
+From a run of the model using the same setup:
+
+    > summary(fit_u)
+    Summary of <socca_fit> object - Easter Bush 
+    ---------------------------------
+    S at year 2004 :
+       Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+      12.44   12.60   12.62   12.63   12.66   12.78 
+
+    S at year 2011 :
+       Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+      12.15   12.26   12.29   12.29   12.32   12.44 
+
+    dS ( 2004 -> 2011 ):
+       Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    -0.3965 -0.3509 -0.3381 -0.3375 -0.3237 -0.2579 
+
+
+We can calculate this using the existing code in `socca` and some data futzing:
+
+```{r}
+# I don't understand data.table, sorry
+library(dplyr)
+library(tidyr)
+library(posterior)
+
+# small amount of fiddling here to allow dimension dropping
+v_log_S_t1 <- as.vector(as_draws_matrix(fit$draws(var="log_S_t1")))
+m_logS_eq_u <- cbind(as_draws_matrix(fit$draws(var="v_logS_eq_u[1]")),
+                     as_draws_matrix(fit$draws(var="v_logS_eq_u[2]")))
+v_k <- as.vector(as_draws_matrix(fit$draws(var="k")))
+
+# run get_S_tu_draws as we would with BayesianTools output
+Stu <- socca:::get_S_tu_draws(soc_EB$dt_landuse, v_log_S_t1, m_logS_eq_u, v_k)
+
+# this can be generalized of course
+Stu <- Stu %>%
+  as.data.frame() %>%
+  filter(year %in% c(2004, 2011)) %>%
+  pivot_wider(names_from=year, values_from=S, names_prefix="t") %>%
+  mutate(dS = t2011-t2004)
+
+summary(Stu$t2004)
+summary(Stu$t2011)
+summary(Stu$dS)
+```
+
+Which pretty much match the above :)
 
 
 ## References

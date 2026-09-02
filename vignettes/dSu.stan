@@ -101,7 +101,7 @@ model{
   // f_pred
   vector[N] v_f_pred = v_rho ./ rho_fe;
 
-  // add survey error through gamma/psi
+  // add survey error through gamma/psi only if psi>0
   if(psi>0){
     // gamma's prior is N(0, psi) for every survey
     v_gamma ~ normal(0, psi) T[gamma_lower, gamma_upper];
