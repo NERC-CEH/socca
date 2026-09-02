@@ -1,5 +1,21 @@
 # Changelog
 
+## socca 0.6.3
+
+- [`make_loglik()`](https://nerc-ceh.github.io/socca/reference/make_loglik.md)/[`make_loglik_dSu()`](https://nerc-ceh.github.io/socca/reference/make_loglik_dSu.md)
+  now resolve their [`match()`](https://rdrr.io/r/base/match.html) calls
+  once, when the closure is built, instead of once per MCMC likelihood
+  call - every [`match()`](https://rdrr.io/r/base/match.html) in both
+  functions was matching against arguments fixed for the closure’s whole
+  lifetime (parameter names, observation years/survey ids, the land-use
+  table), never anything that changes between calls, so nothing about
+  the actual likelihood computation changes here. Done for readability,
+  rather than speed: benchmarked first (`microbenchmark`) and found no
+  measurable performance difference either way -
+  [`match()`](https://rdrr.io/r/base/match.html) against vectors this
+  small was actually negligible next to the rest of each call’s
+  floating-point work.
+
 ## socca 0.6.2
 
 - Added two short reference vignettes:

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,11 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.3" id="socca-063">socca 0.6.3<a class="anchor" aria-label="anchor" href="#socca-063"></a></h2>
+<ul><li>
+<code><a href="../reference/make_loglik.html">make_loglik()</a></code>/<code><a href="../reference/make_loglik_dSu.html">make_loglik_dSu()</a></code> now resolve their <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> calls once, when the closure is built, instead of once per MCMC likelihood call - every <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> in both functions was matching against arguments fixed for the closure’s whole lifetime (parameter names, observation years/survey ids, the land-use table), never anything that changes between calls, so nothing about the actual likelihood computation changes here. Done for readability, rather than speed: benchmarked first (<code>microbenchmark</code>) and found no measurable performance difference either way - <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> against vectors this small was actually negligible next to the rest of each call’s floating-point work.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.2" id="socca-062">socca 0.6.2<a class="anchor" aria-label="anchor" href="#socca-062"></a></h2>
 <ul><li>Added two short reference vignettes:
