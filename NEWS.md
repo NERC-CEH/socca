@@ -1,3 +1,17 @@
+# socca 0.6.3
+
+* `make_loglik()`/`make_loglik_dSu()` now resolve their `match()` calls
+  once, when the closure is built, instead of once per MCMC likelihood
+  call - every `match()` in both functions was matching against
+  arguments fixed for the closure's whole lifetime (parameter names,
+  observation years/survey ids, the land-use table), never anything that
+  changes between calls, so nothing about the actual likelihood
+  computation changes here. Done for readability, rather than speed: benchmarked
+  first (`microbenchmark`) and found no
+  measurable performance difference either way - `match()` against
+  vectors this small was actually negligible next to the rest of each
+  call's floating-point work.
+
 # socca 0.6.2
 
 * Added two short reference vignettes:

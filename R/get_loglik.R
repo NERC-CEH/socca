@@ -20,14 +20,21 @@
 #'   `BayesianTools::createBayesianSetup()`
 #' @keywords internal
 make_loglik <- function(dt, z1, sigma, v_names_p) {
+  # v_names_p is fixed for the lifetime of this closure - only v_theta's
+  # values change between calls - so which position each named parameter
+  # sits at can be resolved once here, rather than by name on every call
+  i_log_S <- match("log_S", v_names_p)
+  i_beta <- match("beta", v_names_p)
+  i_gamma <- match("gamma", v_names_p)
+
   function(v_theta) {
-    log_S <- v_theta[match("log_S", v_names_p)]
-    beta <- v_theta[match("beta", v_names_p)]
+    log_S <- v_theta[i_log_S]
+    beta <- v_theta[i_beta]
     # gamma represents a systematic (not random) measurement bias, assumed
     # fixed but unknown for this survey - a genuine, inferred parameter
     # with prior N(0, psi) (see get_priors()), not resampled inside the
     # likelihood
-    gamma <- v_theta[match("gamma", v_names_p)]
+    gamma <- v_theta[i_gamma]
     S <- exp(log_S)
     log_rho_z0 <- log((S * beta) / (exp(beta * z1) - 1))
 
