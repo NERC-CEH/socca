@@ -417,7 +417,7 @@ mod_build_socca_server <- function(id, rv_shared, parent_session) {
 
     output$units_ui <- renderUI({
       tagList(lapply(v_unit_fields(), function(this_field) {
-        this_choices <- get_unit_choices(this_field)
+        this_choices <- socca:::get_unit_choices(this_field)
         fluidRow(
           column(4, strong(this_field)),
           column(
@@ -437,13 +437,13 @@ mod_build_socca_server <- function(id, rv_shared, parent_session) {
     observeEvent(input$next_4, {
       for (this_field in v_unit_fields()) {
         this_unit <- input[[paste0("unit_", this_field)]]
-        rv$dt_mapped[[this_field]] <- convert_to_canonical(
+        rv$dt_mapped[[this_field]] <- socca:::convert_to_canonical(
           rv$dt_mapped[[this_field]],
           this_unit
         )
       }
 
-      out <- derive_missing_obs_col(
+      out <- socca:::derive_missing_obs_col(
         rv$dt_mapped,
         has_rho_fe = "rho_fe" %in% names(rv$dt_mapped),
         has_rho_c = "rho_c" %in% names(rv$dt_mapped),
