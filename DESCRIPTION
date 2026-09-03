@@ -12,7 +12,6 @@ Description: Defines a data structure for soil organic carbon
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -34,3 +33,4 @@ Config/Needs/website: pkgdown
 URL: https://nerc-ceh.github.io/socca/
 LazyData: true
 VignetteBuilder: quarto
+Config/roxygen2/version: 8.1.0
