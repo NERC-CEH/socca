@@ -6,11 +6,6 @@
 #' `socca` object (fitting returns a new object referencing the data it
 #' was fit from, the same convention `lm()`/`stan_fit`/`brms` use).
 #'
-#' Deliberately holds posterior draws rather than a fixed list of
-#' pre-built `ggplot`s: MCMC output can be large, and most fits only ever
-#' need a handful of diagnostic views, if any. [plot.socca_fit()] builds
-#' each view on demand instead.
-#'
 #' @param out The raw `BayesianTools` sampler output.
 #' @param dt_mcmc Posterior draws (not prior), one row per draw, named
 #'   columns matching `settings$v_names_p`.

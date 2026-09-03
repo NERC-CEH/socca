@@ -8,7 +8,6 @@
 #' @return a `ggplot` object
 #' @export
 plot_trajectory <- function(x, n_samples_to_plot = 50) {
-
   s <- x$settings
 
   if (s$model != "dSu") {
@@ -45,16 +44,17 @@ plot_trajectory <- function(x, n_samples_to_plot = 50) {
   # construct the plot
   p <- ggplot2::ggplot(
     dt_traj[dt_traj$draw %in% i_sampled, ],
-    ggplot2::aes(year, S, group = draw, colour = factor(draw))) +
+    ggplot2::aes(year, S, group = draw, colour = factor(draw))
+  ) +
     ggplot2::geom_rect(
       data = dt_seg,
       ggplot2::aes(xmin = year_from - 0.5, xmax = year_to + 0.5, fill = u),
       ymin = -Inf,
       ymax = Inf,
       alpha = 0.3,
-      inherit.aes = FALSE) +
-    ggplot2::geom_vline(xintercept = c(s$t1, s$t2),
-                        linetype = "dashed") +
+      inherit.aes = FALSE
+    ) +
+    ggplot2::geom_vline(xintercept = c(s$t1, s$t2), linetype = "dashed") +
     ggplot2::geom_line() +
     ggplot2::guides(colour = "none") +
     ggplot2::facet_wrap(~source) +
