@@ -53,4 +53,31 @@ Note that each core is split into intervals, which are often of different thickn
 
 - We assume $\psi$ and $\sigma$ in our modelling.
 - Stock parameters are named `log_S...` because they're fitted on the log scale The stock itself, $S = e^{\log S}$ has the physical units listed above, not the log-transformed parameter.
+## Notation and naming conventions
+
+## More information on model parameters
+
+| Math | Code | Meaning |
+|----|----|----|
+| $u$ | `u` (column in `dt_core`/`dt_landuse`) | Canonical land-use category (`woods`/`crops`/`grass`/`rough`) |
+|  | `i_u` (column in `dt_landuse`) | Chronological first-appearance index at this site, $1, \dots, n_u$. $i_u=1$ is whichever land use came first *at this site*, not an alphabetical or fixed ordering. Indexes the equilibrium-stock parameters (`log_S_eq_u{i_u}`); a distinct concept from `u` itself. |
+| "segment" | via `get_u_segments()` / `rleid(i_u)` | A maximal contiguous run of years under the same `i_u`. A category that recurs later in the record (rare, but supported) produces two or more separate segments sharing the same `i_u`. |
+|  | `year` (column in `dt_core`/`dt_landuse`) | The real calendar year. Indexes `S`/`beta` — shared across any surveys that happen to fall in the same year. |
+|  | `survey_id` (column in `dt_core`) | A single sampling occasion, distinct from `year` — a site can have more than one survey in the same year (e.g. comparing two sampling or lab methods). Indexes `gamma`. Defaults to `as.character(year)` when not supplied, so a site with one survey per year needs no extra setup. |
+| $S_{t_1}$ | `log_S_t1` (parameter) | Stock at the very first chronological year of `dt_landuse`. A **free parameter**, decoupled from any land use's equilibrium — informed by a prior related to the initial land use's typical equilibrium, but not forced equal to it. |
+| $S_u^{eq}$ | `log_S_eq_u{j}` (parameter) | The genuine, reusable equilibrium stock for land-use category `i_u = j`. Used as the value *every* segment of that category moves toward over time, including a later recurrence of the same category. |
+| $k$ | `k` (parameter) | Rate constant governing how quickly stock approaches equilibrium. A single value shared across all categories and segments. |
+| $\beta_\mathrm{year}$ | `beta_t{year}` (parameter) | Depth-decay slope for a given year: $\log$ carbon density declines linearly with depth at this rate. Shared across any surveys sharing that year. |
+| $\gamma_\mathrm{survey}$ | `gamma_s{survey_id}` (parameter) | Systematic (not random) fractional measurement bias for one survey: predicted carbon fraction is scaled by $(1+\gamma)$. A genuine, inferred parameter with prior $N(0, \psi)$, independent per `survey_id` — two surveys sharing a year can have different biases, which is the point: independent biases can partially cancel in the inferred change. |
+| $n_u$, $n_\mathrm{year}$, $n_\mathrm{survey}$ | `n_u`, `n_year`, `n_survey` | Three independent counts. $n_u$: distinct land-use categories (a recurring category is still counted once). $n_\mathrm{year}$: distinct years being fitted (`beta` dimension). $n_\mathrm{survey}$: distinct `survey_id`s (`gamma` dimension) — may exceed $n_\mathrm{year}$ if any year has more than one survey. |
+
+A full parameter vector therefore has $n_u + 1$ "stock" parameters, $n_\mathrm{year}$ beta parameters, $n_\mathrm{survey}$ gamma parameters, and $k$. Parameter names use the actual year/`survey_id` label (sanitised with `make.names()`), not a positional index, since `gamma` can genuinely outnumber `beta`. This is built by the (internal) `get_v_names_p_dSu()`, shown here directly to demonstrate the naming convention on a case where a year has two surveys:
+
+```{r names-demo}
+socca:::get_v_names_p_dSu(
+  n_u = 2,
+  v_year = c(2004, 2011),
+  v_survey_id = c("2004", "2011a", "2011b")
+)
+```
 
