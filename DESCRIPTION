@@ -19,7 +19,8 @@ Imports:
     BayesianTools,
     data.table,
     ggplot2,
-    latex2exp
+    latex2exp,
+    posterior
 Suggests:
     knitr,
     quarto,
@@ -28,7 +29,8 @@ Suggests:
     shinydashboard,
     shinyjs,
     testthat (>= 3.0.0),
-    units
+    units,
+    bayesplot
 Config/testthat/edition: 3
 Config/Needs/website: pkgdown
 URL: https://nerc-ceh.github.io/socca/

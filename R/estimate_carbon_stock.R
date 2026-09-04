@@ -87,8 +87,9 @@ estimate_carbon_stock <- function(
   )
 
   m <- BayesianTools::getSample(out, start = start, thin = thin)
-  dt_mcmc <- data.table::as.data.table(m)
-  data.table::setnames(dt_mcmc, names(dt_mcmc), v_names_p)
+
+  colnames(m) <- v_names_p
+  draws <- posterior::as_draws_df(m)
 
   settings <- list(
     model = "single",
@@ -108,7 +109,7 @@ estimate_carbon_stock <- function(
   )
   new_socca_fit(
     out = out,
-    dt_mcmc = dt_mcmc,
+    draws = draws,
     settings = settings,
     soc_ref = soc
   )

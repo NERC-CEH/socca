@@ -12,8 +12,7 @@
 #' each view on demand instead.
 #'
 #' @param out The raw `BayesianTools` sampler output.
-#' @param dt_mcmc Posterior draws (not prior), one row per draw, named
-#'   columns matching `settings$v_names_p`.
+#' @param draws Posterior draws object compatible with the `posterior` package
 #' @param dt_change For the change model only: one row per draw, `S_from`,
 #'   `S_to`, `dS`. `NULL` for the single-survey model.
 #' @param settings A list recording what produced this fit: `model`
@@ -25,10 +24,10 @@
 #' @param soc_ref The `socca` object this was fit from.
 #' @return A `socca_fit` object.
 #' @keywords internal
-new_socca_fit <- function(out, dt_mcmc, dt_change = NULL, settings, soc_ref) {
+new_socca_fit <- function(out, draws, dt_change = NULL, settings, soc_ref) {
   x <- list(
     out = out,
-    dt_mcmc = dt_mcmc,
+    draws = draws,
     dt_change = dt_change,
     settings = settings,
     soc_ref = soc_ref
@@ -56,7 +55,7 @@ print.socca_fit <- function(x, ...) {
     )
   }
   cat("psi =", s$psi, ", prior_type =", s$prior_type, "\n")
-  cat(nrow(x$dt_mcmc), "posterior draws, rhat:\n")
+  cat(nrow(x$draws), "posterior draws, rhat:\n")
   print(s$rhat)
   invisible(x)
 }
@@ -69,7 +68,7 @@ summary.socca_fit <- function(object, ...) {
   cat("---------------------------------\n")
   if (s$model == "single") {
     cat("S at year", s$t, ":\n")
-    print(summary(exp(object$dt_mcmc$log_S)))
+    print(summary(exp(object$draws$log_S)))
   } else {
     cat("S at year", s$t1, ":\n")
     print(summary(object$dt_change$S_from))
@@ -81,24 +80,24 @@ summary.socca_fit <- function(object, ...) {
   invisible(object)
 }
 
-# Resolves `param` to a plottable numeric vector: a direct dt_mcmc/dt_change
+# Resolves `param` to a plottable numeric vector: a direct draws/dt_change
 # column, or exp(log_<param>) if that log-scale column exists instead (so
 # e.g. param = "S" finds "log_S" and exponentiates it).
 get_fit_values <- function(x, param) {
-  if (param %in% names(x$dt_mcmc)) {
-    return(x$dt_mcmc[[param]])
+  if (param %in% names(x$draws)) {
+    return(x$draws[[param]])
   }
   if (!is.null(x$dt_change) && param %in% names(x$dt_change)) {
     return(x$dt_change[[param]])
   }
   log_param <- paste0("log_", param)
-  if (log_param %in% names(x$dt_mcmc)) {
-    return(exp(x$dt_mcmc[[log_param]]))
+  if (log_param %in% names(x$draws)) {
+    return(exp(x$draws[[log_param]]))
   }
   stop(
     "unknown param '",
     param,
-    "' - not a column of dt_mcmc/dt_change, ",
+    "' - not a column of draws/dt_change, ",
     "and no log_",
     param,
     " to exponentiate",

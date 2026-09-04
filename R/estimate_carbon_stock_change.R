@@ -178,16 +178,18 @@ estimate_carbon_stock_change <- function(
   )
 
   m <- BayesianTools::getSample(out, start = start, thin = thin)
-  dt_mcmc <- data.table::as.data.table(m)
-  data.table::setnames(dt_mcmc, names(dt_mcmc), v_names_p)
-  dt_mcmc[, draw := .I]
 
-  m_logS_eq_u <- as.matrix(dt_mcmc[, v_names_eq_u, with = FALSE])
+  # create a draws data.frame object compatible with posterior etc
+  colnames(m) <- v_names_p
+  draws <- posterior::as_draws_df(m)
+
+  m_logS_eq_u <- posterior::subset_draws(draws, variable=v_names_eq_u)
+
   dt_traj <- get_S_tu_draws(
     soc$dt_landuse,
-    dt_mcmc$log_S_t1,
+    draws$log_S_t1,
     m_logS_eq_u,
-    dt_mcmc$k
+    draws$k
   )
   data.table::setkey(dt_traj, year)
 
@@ -221,7 +223,7 @@ estimate_carbon_stock_change <- function(
   )
   new_socca_fit(
     out = out,
-    dt_mcmc = dt_mcmc,
+    draws = draws,
     dt_change = dt_change,
     settings = settings,
     soc_ref = soc
