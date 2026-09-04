@@ -21,6 +21,7 @@ Imports:
     ggplot2,
     latex2exp
 Suggests:
+    covr,
     knitr,
     quarto,
     shiny,
