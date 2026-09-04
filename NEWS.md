@@ -1,3 +1,21 @@
+# socca 0.6.4
+
+* Fixed a real bug in the Shiny app's object-building wizard: step 4
+  (units) crashed with `could not find function "get_unit_choices"` -
+  reported by David. `get_unit_choices()`, `convert_to_canonical()` and
+  `derive_missing_obs_col()` (`R/shiny_app_utils.R`) are internal,
+  unexported package functions, called bare (unqualified) from
+  `inst/shinyApp/socca_app/mod_build_socca.R` instead of namespace-
+  qualified with `socca:::`, the way this file already correctly
+  qualifies its other internal-function calls (`socca:::u_levels`,
+  `socca:::build_dt_landuse()`). `library(socca)` only attaches exported
+  functions, so this only broke for the actual installed-package app a
+  real user runs - every automated check of this app so far had used
+  `devtools::load_all()`, which makes internal functions callable bare
+  too, silently masking exactly this class of bug. Re-verified this fix
+  specifically under `library(socca)` (not `load_all()`) to close that
+  gap, not just under the same testing method that missed it originally.
+
 # socca 0.6.3
 
 * `make_loglik()`/`make_loglik_dSu()` now resolve their `match()` calls
