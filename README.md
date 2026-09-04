@@ -4,7 +4,7 @@
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/NERC-CEH/socca/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/NERC-CEH/socca/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/NERC-CEH/socca/actions/workflows/pkgdown.yaml/badge.svg?branch=main)](https://github.com/NERC-CEH/socca/actions/workflows/pkgdown.yaml)
-[![Codecov test coverage](https://codecov.io/gh/NERC-CEH/socca/graph/badge.svg)](https://app.codecov.io/gh/NERC-CEH/socca)
+[![test-coverage](https://github.com/NERC-CEH/socca/actions/workflows/test-coverage.yaml/badge.svg?branch=main)](https://github.com/NERC-CEH/socca/actions/workflows/test-coverage.yaml)
 <!-- badges: end -->
 
 socca (Soil Organic Carbon Change Analysis) provides a data structure for

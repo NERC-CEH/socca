@@ -23,9 +23,14 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::covr, any::xml2
+          extra-packages: any::covr
           needs: coverage
 
+      # No Codecov upload here - that needs the Codecov GitHub App
+      # authorized for the NERC-CEH org, which requires org-admin rights
+      # nobody working on this repo currently has. Coverage is computed
+      # and printed to this run's step summary instead - open the run in
+      # the Actions tab and check the Summary page for the percentage.
       - name: Test coverage
         run: |
           cov <- covr::package_coverage(
@@ -33,16 +38,14 @@ jobs:
             clean = FALSE,
             install_path = file.path(normalizePath(Sys.getenv("RUNNER_TEMP"), winslash = "/"), "package")
           )
-          covr::to_cobertura(cov)
+          print(cov)
+          pct <- covr::percent_coverage(cov)
+          cat(
+            sprintf("## Test coverage: %.1f%%\n", pct),
+            file = Sys.getenv("GITHUB_STEP_SUMMARY"),
+            append = TRUE
+          )
         shell: Rscript {0}
-
-      - uses: codecov/codecov-action@v4
-        with:
-          fail_ci_if_error: ${{ github.event_name != 'pull_request' || !secrets.CODECOV_TOKEN }}
-          file: ./cobertura.xml
-          plugin: noop
-          disable_search: true
-          token: ${{ secrets.CODECOV_TOKEN }}
 
       - name: Show testthat output
         if: always()
