@@ -184,6 +184,7 @@ estimate_carbon_stock_change <- function(
   draws <- posterior::as_draws_df(m)
 
   m_logS_eq_u <- posterior::subset_draws(draws, variable=v_names_eq_u)
+  m_logS_eq_u <- as.matrix(posterior::as_draws_matrix(m_logS_eq_u))
 
   dt_traj <- get_S_tu_draws(
     soc$dt_landuse,
