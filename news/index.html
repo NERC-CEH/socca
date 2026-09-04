@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">socca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,10 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.4" id="socca-064">socca 0.6.4<a class="anchor" aria-label="anchor" href="#socca-064"></a></h2>
+<ul><li>Fixed a real bug in the Shiny app’s object-building wizard: step 4 (units) crashed with <code>could not find function "get_unit_choices"</code> - reported by David. <code><a href="../reference/get_unit_choices.html">get_unit_choices()</a></code>, <code><a href="../reference/convert_to_canonical.html">convert_to_canonical()</a></code> and <code><a href="../reference/derive_missing_obs_col.html">derive_missing_obs_col()</a></code> (<code>R/shiny_app_utils.R</code>) are internal, unexported package functions, called bare (unqualified) from <code>inst/shinyApp/socca_app/mod_build_socca.R</code> instead of namespace- qualified with <code>socca:::</code>, the way this file already correctly qualifies its other internal-function calls (<code>socca:::u_levels</code>, <code>socca:::build_dt_landuse()</code>). <code><a href="https://nerc-ceh.github.io/socca/">library(socca)</a></code> only attaches exported functions, so this only broke for the actual installed-package app a real user runs - every automated check of this app so far had used <code>devtools::load_all()</code>, which makes internal functions callable bare too, silently masking exactly this class of bug. Re-verified this fix specifically under <code><a href="https://nerc-ceh.github.io/socca/">library(socca)</a></code> (not <code>load_all()</code>) to close that gap, not just under the same testing method that missed it originally.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.3" id="socca-063">socca 0.6.3<a class="anchor" aria-label="anchor" href="#socca-063"></a></h2>
 <ul><li>
