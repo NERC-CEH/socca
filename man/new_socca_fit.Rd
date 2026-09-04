@@ -4,13 +4,12 @@
 \alias{new_socca_fit}
 \title{Create a new \code{socca_fit} object}
 \usage{
-new_socca_fit(out, dt_mcmc, dt_change = NULL, settings, soc_ref)
+new_socca_fit(out, draws, dt_change = NULL, settings, soc_ref)
 }
 \arguments{
 \item{out}{The raw \code{BayesianTools} sampler output.}
 
-\item{dt_mcmc}{Posterior draws (not prior), one row per draw, named
-columns matching \code{settings$v_names_p}.}
+\item{draws}{Posterior draws object compatible with the \code{posterior} package}
 
 \item{dt_change}{For the change model only: one row per draw, \code{S_from},
 \code{S_to}, \code{dS}. \code{NULL} for the single-survey model.}
