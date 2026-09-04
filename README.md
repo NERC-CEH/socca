@@ -2,6 +2,8 @@
 # socca
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/NERC-CEH/socca/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/NERC-CEH/socca/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/NERC-CEH/socca/actions/workflows/pkgdown.yaml/badge.svg?branch=main)](https://github.com/NERC-CEH/socca/actions/workflows/pkgdown.yaml)
 <!-- badges: end -->
 
 socca (Soil Organic Carbon Change Analysis) provides a data structure for
