@@ -40,10 +40,10 @@ test_that("estimate_carbon_stock() fits a different real site cleanly (GREEN, cr
   fit <- estimate_carbon_stock(soc, t = 2012, psi = 0, n_iter = 300)
 
   expect_s3_class(fit, "socca_fit")
-  v_S <- exp(fit$dt_mcmc$log_S)
+  v_S <- exp(fit$draws$log_S)
   expect_true(all(is.finite(v_S) & v_S > 0))
   expect_true(all(
-    is.finite(fit$dt_mcmc$beta) & fit$dt_mcmc$beta >= -8 & fit$dt_mcmc$beta <= 0
+    is.finite(fit$draws$beta) & fit$draws$beta >= -8 & fit$draws$beta <= 0
   ))
 })
 
@@ -69,10 +69,10 @@ test_that("estimate_carbon_stock() fits a different real site and land use clean
   fit <- estimate_carbon_stock(soc, t = 2012, psi = 0, n_iter = 300)
 
   expect_s3_class(fit, "socca_fit")
-  v_S <- exp(fit$dt_mcmc$log_S)
+  v_S <- exp(fit$draws$log_S)
   expect_true(all(is.finite(v_S) & v_S > 0))
   expect_true(all(
-    is.finite(fit$dt_mcmc$beta) & fit$dt_mcmc$beta >= -8 & fit$dt_mcmc$beta <= 0
+    is.finite(fit$draws$beta) & fit$draws$beta >= -8 & fit$draws$beta <= 0
   ))
 })
 

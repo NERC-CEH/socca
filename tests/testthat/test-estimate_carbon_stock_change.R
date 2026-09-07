@@ -12,7 +12,7 @@ test_that("estimate_carbon_stock_change() fits and returns a valid socca_fit, wi
   expect_equal(fit$settings$model, "dSu")
   expect_equal(fit$settings$t1, 2004)
   expect_equal(fit$settings$t2, 2011)
-  expect_gt(nrow(fit$dt_mcmc), 0)
+  expect_gt(nrow(fit$draws), 0)
   expect_false(is.null(fit$dt_change))
   expect_true(all(c("S_from", "S_to", "dS") %in% names(fit$dt_change)))
 })
@@ -190,7 +190,7 @@ test_that("estimate_carbon_stock_change() fits independent gammas for two survey
     psi = 0.3,
     n_iter = 600
   )
-  expect_true(all(c("gamma_s2011a", "gamma_s2011b") %in% names(fit$dt_mcmc)))
-  expect_true("beta_t2011" %in% names(fit$dt_mcmc))
-  expect_false("beta_t2011a" %in% names(fit$dt_mcmc)) # beta stays year-indexed, not survey-indexed
+  expect_true(all(c("gamma_s2011a", "gamma_s2011b") %in% names(fit$draws)))
+  expect_true("beta_t2011" %in% names(fit$draws))
+  expect_false("beta_t2011a" %in% names(fit$draws)) # beta stays year-indexed, not survey-indexed
 })

@@ -5,8 +5,8 @@ test_that("estimate_carbon_stock() fits and returns a valid socca_fit, with no g
   expect_s3_class(fit, "socca_fit")
   expect_equal(fit$settings$model, "single")
   expect_equal(fit$settings$t, 2004)
-  expect_gt(nrow(fit$dt_mcmc), 0)
-  expect_true(all(c("log_S", "beta", "gamma") %in% names(fit$dt_mcmc)))
+  expect_gt(nrow(fit$draws), 0)
+  expect_true(all(c("log_S", "beta", "gamma") %in% names(fit$draws)))
 })
 
 test_that("estimate_baseline_carbon_stock() picks the earliest survey year", {
