@@ -134,15 +134,13 @@ test_that("print()/summary()/plot() work on a real change-model socca_fit", {
   expect_output(print(fit), "<socca_fit> object")
   expect_output(summary(fit), "Summary of <socca_fit> object")
 
-  expect_s3_class(plot(fit, type = "posterior"), "ggplot") # defaults to dS
-  expect_s3_class(plot(fit, type = "posterior", param = "S_eq_u1"), "ggplot")
   expect_s3_class(
-    plot(fit, type = "trajectory", n_samples_to_plot = 10),
+    plot_trajectory(fit, n_samples_to_plot = 10),
     "ggplot"
   )
-  expect_s3_class(plot(fit, type = "depth", param = "2004"), "ggplot")
+  expect_s3_class(plot_depth(fit, year = "2004"), "ggplot")
 
-  expect_error(plot(fit, type = "depth", param = "1999"), "t1/t2")
+  expect_error(plot_depth(fit, year = "1999"), "t1/t2")
 })
 
 test_that("estimate_carbon_stock_change() fits independent gammas for two surveys sharing a year", {

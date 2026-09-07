@@ -56,7 +56,5 @@ test_that("print()/summary()/plot() work on a real socca_fit", {
   expect_output(print(fit), "<socca_fit> object")
   expect_output(summary(fit), "Summary of <socca_fit> object")
 
-  expect_s3_class(plot(fit, type = "posterior"), "ggplot")
-  expect_s3_class(plot(fit, type = "posterior", param = "beta"), "ggplot")
-  expect_s3_class(plot(fit, type = "depth"), "ggplot")
+  expect_s3_class(plot_depth(fit), "ggplot")
 })

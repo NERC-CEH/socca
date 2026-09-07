@@ -12,7 +12,7 @@ plot_trajectory <- function(x, n_samples_to_plot = 50) {
 
   if (s$model != "dSu") {
     stop(
-      "type = 'trajectory' is only available for estimate_carbon_stock_change() fits",
+      "plot_trajectory is only available for estimate_carbon_stock_change() fits",
       call. = FALSE
     )
   }
@@ -23,7 +23,7 @@ plot_trajectory <- function(x, n_samples_to_plot = 50) {
   dt_prior <- data.table::as.data.table(s$prior$sampler(9000))
   names(dt_prior) <- s$v_names_p
   dt_prior[, source := "prior"]
-  dt_post <- data.table::copy(x$dt_mcmc)
+  dt_post <- data.table::as.data.table(x$draws)
   dt_post[, source := "posterior"]
   dt_all <- rbind(dt_prior, dt_post[, names(dt_prior), with = FALSE])
   dt_all[, source := factor(source, levels = c("prior", "posterior"))]
@@ -84,8 +84,8 @@ plot_depth <- function(x, year = NULL, n_samples_to_plot = 50) {
   }
   dt_obs_i <- get_survey_obs(x$soc_ref, year_i)
 
+  dt_lines <- data.table::as.data.table(x$draws)
   if (s$model == "single") {
-    dt_lines <- data.table::copy(x$dt_mcmc)
     dt_lines[,
       log_rho_z0 := log((exp(log_S) * beta) / (exp(beta * s$z1) - 1))
     ]
@@ -101,7 +101,6 @@ plot_depth <- function(x, year = NULL, n_samples_to_plot = 50) {
     # this year - only the plotted points below vary by survey_id
     slope_col <- make.names(paste0("beta_t", year_i))
     S_i <- if (year_i == s$t1) x$dt_change$S_from else x$dt_change$S_to
-    dt_lines <- data.table::copy(x$dt_mcmc)
     dt_lines[,
       log_rho_z0 := log(
         (S_i * get(slope_col)) / (exp(get(slope_col) * s$z1) - 1)
