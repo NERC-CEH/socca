@@ -21,6 +21,9 @@ export(plot_rho_by_z)
 export(plot_trajectory)
 export(run_socca_app)
 export(socca)
+import(Rcpp)
+import(methods)
+importFrom(RcppParallel,RcppParallelLibs)
 importFrom(data.table,
   ":=",
   .BY,
@@ -31,3 +34,6 @@ importFrom(data.table,
   .NGRP,
   .SD
 )
+importFrom(rstan,sampling)
+importFrom(rstantools,rstan_config)
+useDynLib(socca, .registration = TRUE)
