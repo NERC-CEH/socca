@@ -365,20 +365,24 @@ mod_estimate_server <- function(id, rv_shared) {
     # build the posterior plots
     output$plot_trace <- renderPlot(bayesplot::mcmc_trace(rv$fit$draws))
     output$plot_posterior <- renderPlot({
-    is_change <- identical(rv$fit$settings$model, "dSu")
+      is_change <- identical(rv$fit$settings$model, "dSu")
       req(input$posterior_param)
       draws <- rv$fit$draws
 
-      if(!is_change & ("S" %in% input$posterior_param)){
+      if (!is_change & ("S" %in% input$posterior_param)) {
         draws$S <- exp(draws$log_S)
-      } else if(is_change & any(c("dS", "S_to", "S_from") %in% input$posterior_param)){
+      } else if (
+        is_change & any(c("dS", "S_to", "S_from") %in% input$posterior_param)
+      ) {
         draws <- posterior::as_draws(rv$fit$dt_change)
-#      } else{
-#        draws <- posterior::subset_draws(draws, variable = input$posterior_param)
+        #      } else{
+        #        draws <- posterior::subset_draws(draws, variable = input$posterior_param)
       }
-      bayesplot::mcmc_dens(posterior::subset_draws(draws, variable = input$posterior_param))
+      bayesplot::mcmc_dens(posterior::subset_draws(
+        draws,
+        variable = input$posterior_param
+      ))
     })
-
 
     output$plot_trajectory <- renderPlot(plot_trajectory(rv$fit))
 
@@ -407,8 +411,7 @@ mod_estimate_server <- function(id, rv_shared) {
         ggplot2::ggsave(
           file,
           plot = bayesplot::mcmc_dens(
-            posterior::subset_draws(rv$fit$draws,
-            var = input$posterior_param)
+            posterior::subset_draws(rv$fit$draws, var = input$posterior_param)
           ),
           width = 8,
           height = 6
