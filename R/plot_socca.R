@@ -93,7 +93,7 @@ plot_depth <- function(x, year = NULL, n_samples_to_plot = 50) {
   } else {
     if (!(year_i %in% c(s$t1, s$t2))) {
       stop(
-        "type = 'depth' only supports t1/t2 for a change-model fit",
+        "plot_depth only supports t1/t2 for a change-model fit",
         call. = FALSE
       )
     }
