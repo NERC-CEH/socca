@@ -16,6 +16,7 @@ library(socca)
 library(data.table)
 library(ggplot2)
 library(latex2exp)
+library(bayesplot)
 set.seed(586)
 ```
 
@@ -109,9 +110,9 @@ summary(fit_chimney)
 
 ```{r chimney-depth}
 #| fig-cap: "Sampled fitted lines against Chimney Meadows' observed depth profile."
-plot(fit_chimney, type = "trace")
-plot(fit_chimney, type = "posterior")
-plot(fit_chimney, type = "depth")
+bayesplot::mcmc_trace(fit_chimney$draws)
+bayesplot::mcmc_dens(fit_chimney$draws)
+plot_depth(fit_chimney)
 ```
 
 ## GREEN: checking before you trust it
@@ -134,9 +135,9 @@ soc_green <- suppressWarnings(
 set.seed(586)
 fit_green <- estimate_carbon_stock(soc_green, t = 2012, psi = 0, n_iter = 6000)
 summary(fit_green)
-plot(fit_green, type = "trace")
-plot(fit_green, type = "posterior")
-plot(fit_green, type = "depth")
+bayesplot::mcmc_trace(fit_green$draws)
+bayesplot::mcmc_dens(fit_green$draws)
+plot_depth(fit_green)
 ```
 
 (The same two completeness warnings fire here as at Chimney Meadows - suppressed from here on now that they've been explained once.)
@@ -164,9 +165,9 @@ soc_edrayton <- suppressWarnings(
 set.seed(586)
 fit_edrayton <- estimate_carbon_stock(soc_edrayton, t = 2012, psi = 0, n_iter = 6000)
 summary(fit_edrayton)
-plot(fit_edrayton, type = "trace")
-plot(fit_edrayton, type = "posterior")
-plot(fit_edrayton, type = "depth")
+bayesplot::mcmc_trace(fit_edrayton$draws)
+bayesplot::mcmc_dens(fit_edrayton$draws)
+plot_depth(fit_edrayton)
 ```
 
 The fitted object pools all nine cores across the three woods locations, not just three from a single one - `soc_edrayton$dt_core` still records each core's own `loc_id`, so which physical location contributed which observation stays traceable, but the estimate itself draws on the full real woods data at this site rather than an arbitrary third of it.
@@ -196,9 +197,9 @@ soc_aber <- suppressWarnings(
 set.seed(586)
 fit_aber <- estimate_carbon_stock(soc_aber, t = 2012, psi = 0, n_iter = 6000)
 summary(fit_aber)
-plot(fit_aber, type = "trace")
-plot(fit_aber, type = "posterior")
-plot(fit_aber, type = "depth")
+bayesplot::mcmc_trace(fit_aber$draws)
+bayesplot::mcmc_dens(fit_aber$draws)
+plot_depth(fit_aber)
 ```
 
 ## Comparing the estimates
@@ -210,16 +211,16 @@ dt_compare <- data.table(
   site = c("Chimney Meadows", "GREEN", "E. Drayton", "Aber"),
   u = c("grass", "crops", "woods", "grass"),
   S = c(
-    mean(exp(fit_chimney$dt_mcmc$log_S)),
-    mean(exp(fit_green$dt_mcmc$log_S)),
-    mean(exp(fit_edrayton$dt_mcmc$log_S)),
-    mean(exp(fit_aber$dt_mcmc$log_S))
+    mean(exp(fit_chimney$draws$log_S)),
+    mean(exp(fit_green$draws$log_S)),
+    mean(exp(fit_edrayton$draws$log_S)),
+    mean(exp(fit_aber$draws$log_S))
   ),
   sd_S = c(
-    sd(exp(fit_chimney$dt_mcmc$log_S)),
-    sd(exp(fit_green$dt_mcmc$log_S)),
-    sd(exp(fit_edrayton$dt_mcmc$log_S)),
-    sd(exp(fit_aber$dt_mcmc$log_S))
+    sd(exp(fit_chimney$draws$log_S)),
+    sd(exp(fit_green$draws$log_S)),
+    sd(exp(fit_edrayton$draws$log_S)),
+    sd(exp(fit_aber$draws$log_S))
   )
 )
 dt_compare[]
