@@ -135,6 +135,18 @@ estimate_carbon_stock_change <- function(
   v_names_p <- get_v_names_p_dSu(n_u, v_year, v_survey_id)
   v_names_eq_u <- v_names_p[2:(n_u + 1)]
 
+  # find unsupported years
+  v_unsupported_stock <- get_unsupported_stock_dSu(soc$dt_landuse, v_year, n_u)
+  if (length(v_unsupported_stock) > 0) {
+    message(
+      "estimate_carbon_stock_change(): no survey directly informs ",
+      paste(v_unsupported_stock, collapse = ", "),
+      " given this land-use history - by design this is not an error; ",
+      "these parameters' posteriors will track their priors."
+    )
+  }
+
+  # run the model using BayesianTools
   if(mcmc_backend=="BayesianTools"){
     if (is.null(thin)) {
       thin <- round(max(1, n_iter / 30000))
@@ -143,16 +155,6 @@ estimate_carbon_stock_change <- function(
       n_subchain <- 3 # DREAMzs's own internal sub-chain default
       n_samples_subchain <- ceiling(ceiling(n_iter / n_subchain) / thin + 1)
       start <- floor(n_samples_subchain / 5)
-    }
-
-    v_unsupported_stock <- get_unsupported_stock_dSu(soc$dt_landuse, v_year, n_u)
-    if (length(v_unsupported_stock) > 0) {
-      message(
-        "estimate_carbon_stock_change(): no survey directly informs ",
-        paste(v_unsupported_stock, collapse = ", "),
-        " given this land-use history - by design this is not an error; ",
-        "these parameters' posteriors will track their priors."
-      )
     }
 
     this_prior <- get_priors_dSu(
@@ -193,15 +195,22 @@ estimate_carbon_stock_change <- function(
 
   } else if(mcmc_backend=="rstan"){
 
-    m <- stan_dSu(soc, n_chains, n_iter, thin)
+    out <- stan_dSu(n_chains, n_iter, thin,
+        dt=dt,
+        dt_landuse=soc$dt_landuse,
+        z1 = z1,
+        sigma = sigma,
+        v_year = v_year,
+        v_survey_id = v_survey_id,
+        v_all_survey = v_all_survey)
 
     # create a draws data.frame object compatible with posterior etc
-    draws <- posterior::as_draws_df(m)
+    draws <- posterior::as_draws_df(out)
 
     # extract logS_eq_u (matrix with n rows where n is the number of
     # logS_u values)
     m_logS_eq_u <- posterior::subset_draws(draws, variable="v_logS_eq_u")
-    colnames(m_logS_eq_u) <- v_names_eq_u
+    colnames(m_logS_eq_u)[1:length(v_names_eq_u)] <- v_names_eq_u
 
   } else {
     stop("Unsupported MCMC backend.")
@@ -241,10 +250,23 @@ estimate_carbon_stock_change <- function(
     thin = thin,
     start = start,
     v_names_p = v_names_p,
-    prior = this_prior,
-    rhat = BayesianTools::gelmanDiagnostics(out, plot = FALSE, start = start),
     v_unsupported_stock = v_unsupported_stock
   )
+
+
+  if(mcmc_backend=="BayesianTools"){
+    settings$prior <- this_prior
+    settings$rhat <- BayesianTools::gelmanDiagnostics(out, plot = FALSE,
+                                                      start = start)
+  } else if(mcmc_backend=="rstan"){
+    # TODO: encode prior information
+    # put rhats
+    settings$rhat <- out@.MISC$summary$rhat
+    rownames(settings$rhat) <- rownames(out@.MISC$summary$msd)
+    # drop lp__
+#    settings$rhat <- settings$rhat[-nrow(settings$rhat)]
+  }
+
   new_socca_fit(
     out = out,
     draws = draws,

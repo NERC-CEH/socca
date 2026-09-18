@@ -60,10 +60,7 @@ Checking that model we get good trace plots:
 ```{r check}
 library(bayesplot)
 
-bayesplot::mcmc_trace(fit$draws(var="v_beta"))
-bayesplot::mcmc_trace(fit$draws(var="log_S_t1"))
-bayesplot::mcmc_trace(fit$draws(var="v_logS_eq_u"))
-bayesplot::mcmc_trace(fit$draws(var="k"))
+bayesplot::mcmc_trace(fit_u$draws)
 ```
 
 # Comparison to `BayesianTools` model
@@ -95,10 +92,10 @@ library(tidyr)
 library(posterior)
 
 # small amount of fiddling here to allow dimension dropping
-v_log_S_t1 <- as.vector(as_draws_matrix(fit$draws(var="log_S_t1")))
-m_logS_eq_u <- cbind(as_draws_matrix(fit$draws(var="v_logS_eq_u[1]")),
-                     as_draws_matrix(fit$draws(var="v_logS_eq_u[2]")))
-v_k <- as.vector(as_draws_matrix(fit$draws(var="k")))
+v_log_S_t1 <- extract_variable(fit_u$draws, "log_S_t1")
+m_logS_eq_u <- extract_variable_array(fit_u$draws, "v_logS_eq_u",
+                                      with_chains=FALSE)
+v_k <- extract_variable(fit_u$draws, "k")
 
 # run get_S_tu_draws as we would with BayesianTools output
 Stu <- socca:::get_S_tu_draws(soc_EB$dt_landuse, v_log_S_t1, m_logS_eq_u, v_k)
