@@ -42,5 +42,3 @@ utils::globalVariables(c(
   "year_to",
   "z"
 ))
-
-

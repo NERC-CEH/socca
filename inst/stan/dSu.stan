@@ -27,6 +27,7 @@ data{
   real prior_beta_sd;
   real psi;
   real k_mean;
+  real k_sd;
   real logS_t1_mean;
   real logS_t1_sd;
   vector[n_u] logS_mean;
@@ -70,7 +71,7 @@ model{
   v_logS_eq_u ~ normal(logS_mean, logS_sd) T[logS_lower, logS_upper];
 
   // prior on log rate
-  k ~ normal(k_mean, k_mean*0.05) T[k_lower, k_upper];
+  k ~ normal(k_mean, k_sd) T[k_lower, k_upper];
 
   real decay = exp(-k);
   vector[n_years] v_S_eq = exp(v_logS_eq_u[v_i_u]);
