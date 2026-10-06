@@ -273,10 +273,10 @@ estimate_carbon_stock_change <- function(
   } else if (mcmc_backend == "rstan") {
     # TODO: encode prior information
     # put rhats
-    settings$rhat <- out@.MISC$summary$rhat
-    rownames(settings$rhat) <- rownames(out@.MISC$summary$msd)
+    settings$rhat <- as.data.frame(posterior::summarise_draws(draws, "rhat"))
     # drop lp__
-    #    settings$rhat <- settings$rhat[-nrow(settings$rhat)]
+    settings$rhat <- settings$rhat[settings$rhat$variable!="lp__",]
+
   }
 
   new_socca_fit(
