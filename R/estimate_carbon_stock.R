@@ -41,7 +41,8 @@ estimate_carbon_stock <- function(
   thin = 1,
   start = 100,
   cache_file = NULL,
-  restart = FALSE
+  restart = FALSE,
+  mcmc_backend = "BayesianTools"
 ) {
   prior_type <- match.arg(prior_type)
   if (!(t %in% soc$dt_core$year)) {
@@ -73,23 +74,50 @@ estimate_carbon_stock <- function(
     sigma <- mean(dt$f_obs, na.rm = TRUE) * 0.1
   }
 
-  this_prior <- get_priors(u = v_u, psi = psi, prior_type = prior_type)
   v_names_p <- c("log_S", "beta", "gamma")
 
-  out <- run_or_cache_mcmc(
-    loglik_fn = make_loglik(dt, z1 = z1, sigma = sigma, v_names_p = v_names_p),
-    prior = this_prior,
-    n_iter = n_iter,
-    n_chains = n_chains,
-    thin = thin,
-    cache_file = cache_file,
-    restart = restart
-  )
+  if (mcmc_backend == "BayesianTools") {
 
-  m <- BayesianTools::getSample(out, start = start, thin = thin)
+    this_prior <- get_priors(u = v_u, psi = psi, prior_type = prior_type)
 
-  colnames(m) <- v_names_p
-  draws <- posterior::as_draws_df(m)
+    out <- run_or_cache_mcmc(
+      loglik_fn = make_loglik(dt, z1 = z1, sigma = sigma, v_names_p = v_names_p),
+      prior = this_prior,
+      n_iter = n_iter,
+      n_chains = n_chains,
+      thin = thin,
+      cache_file = cache_file,
+      restart = restart
+    )
+
+    m <- BayesianTools::getSample(out, start = start, thin = thin)
+
+    colnames(m) <- v_names_p
+    draws <- posterior::as_draws_df(m)
+
+  } else if (mcmc_backend == "rstan") {
+
+    priors <- get_priors_stan(
+      u = v_u,
+      psi = psi,
+      prior_type = prior_type
+    )
+
+    out <- stan_stock(
+      n_chains,
+      n_iter,
+      thin,
+      dt = dt,
+      z1 = z1,
+      sigma = sigma,
+      priors = priors
+    )
+
+    # create a draws data.frame object compatible with posterior etc
+    draws <- posterior::as_draws_df(out)
+  } else {
+    stop("Unsupported MCMC backend.")
+  }
 
   settings <- list(
     model = "single",
@@ -103,16 +131,32 @@ estimate_carbon_stock <- function(
     n_chains = n_chains,
     thin = thin,
     start = start,
-    v_names_p = v_names_p,
-    prior = this_prior,
-    rhat = BayesianTools::gelmanDiagnostics(out, plot = FALSE, start = start)
+    v_names_p = v_names_p
   )
+
+  if (mcmc_backend == "BayesianTools") {
+    settings$prior <- this_prior
+    settings$rhat <- BayesianTools::gelmanDiagnostics(
+      out,
+      plot = FALSE,
+      start = start
+    )
+  } else if (mcmc_backend == "rstan") {
+    # TODO: encode prior information
+    # put rhats
+    settings$rhat <- out@.MISC$summary$rhat
+    rownames(settings$rhat) <- rownames(out@.MISC$summary$msd)
+    # drop lp__
+    #    settings$rhat <- settings$rhat[-nrow(settings$rhat)]
+  }
+
   new_socca_fit(
     out = out,
     draws = draws,
     settings = settings,
     soc_ref = soc
   )
+
 }
 
 #' Estimate carbon stock at the first survey

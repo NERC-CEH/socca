@@ -37,13 +37,7 @@ to this choice}
 
 \item{psi}{assumed sd of systematic error, a fraction - the prior sd for
 every \verb{gamma_s\{j\}}. When \code{psi} is exactly 0 ("no systematic bias"), a
-tiny epsilon is used instead of a literal 0, since a zero-sd normal
-prior has infinite density at its mean and BayesianTools errors on it
-\itemize{
-\item this keeps gamma a real (if extremely tightly constrained)
-parameter, so the parameter vector's length/shape never depends on
-\code{psi}.
-}}
+psi is removed from the model by Stan to avoid errors}
 
 \item{cache_file}{(unused, kept for compatibility with \code{\link[=get_priors_dSu]{get_priors_dSu()}}}
 }

@@ -1,0 +1,135 @@
+---
+title: "Estimating carbon stock at a single point in time using Stan"
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Estimating carbon stock at a single point in time}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  cache: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(socca)
+library(data.table)
+library(ggplot2)
+library(latex2exp)
+library(bayesplot)
+set.seed(586)
+```
+
+## Purpose of this page
+
+This page explains the single-survey model behind `estimate_carbon_stock()` — how soil carbon stock is estimated from a depth profile of measurements at one point in time — and works through a real example. For the multi-survey model that estimates *change* in stock between surveys, see `vignette("estimating-change")`, which builds directly on this one.
+
+## Background
+
+Soil carbon stock isn't measured directly. A soil core is divided into depth intervals, each weighed to give a bulk density of fine earth ($\rho_\mathrm{fe}$), and the organic carbon fraction $f$ of a small sub-sample is determined separately (by loss-on-ignition or elemental analysis). The product gives the carbon density $\rho = \rho_\mathrm{fe} f$, and integrating $\rho$ down to some depth $z_1$ gives the areal carbon stock $S$ — the quantity of interest, but never itself directly observed.
+
+Measurements of $f$ are also prone to real, substantial systematic error: Even et al. [-@Even2025] found carbon-fraction estimates for the same soils varying by around 19% (relative sd) between different commercial labs, from differences in sample processing and analytical method alone - not random noise, but a fixed bias specific to whichever lab or method processed a given survey's samples. `socca`'s model represents this explicitly (`gamma`, below), rather than folding it into ordinary measurement noise.
+
+## Model framework
+
+Levy et al. [-@Levy2024e] show that carbon density declines approximately exponentially with depth, giving a linear model in log space:
+
+$$
+\log(\rho_z) = \log(\rho_{z0}) + \beta z
+$$ {#eq-depthmodel}
+
+where $\rho_{z0}$ is the notional carbon density at the surface and $\beta$ (negative) is the rate of decline with depth. $z$ here is each interval's *midpoint* depth, not its upper or lower edge - a core section might equally well be recorded as an upper/lower depth pair, but this model is defined in terms of the midpoint (with the section's thickness $d$ carried alongside it, rather than derived from the two edges).
+
+```{r fig-fcdepth}
+#| fig-cap:
+#|   - "Depth profile of carbon density - stock S is the area under the curve."
+#|   - "The corresponding depth profile of carbon fraction, given a measured bulk-density profile."
+l_p <- plot_rho_by_z()
+l_p$p_rho
+l_p$p_f
+```
+
+The relationship between $S$ and the line's intercept isn't a direct read-off, since the integral in log-space depends on the curvature $\beta$:
+
+$$
+\log(\rho_{z0}) = \log\left(\frac{S \beta}{e^{\beta z_1} - 1}\right)
+$$ {#eq-rho0}
+
+Given $S$ and $\beta$, @eq-depthmodel predicts $\rho_z$ at any depth, and dividing by the measured fine-earth bulk density $\rho_{\mathrm{fe},z}$ predicts the carbon fraction actually measured, $f_z = \rho_z / \rho_{\mathrm{fe},z}$. So a Markov chain Monte Carlo sampler can propose values of $S$ and $\beta$, predict $f_z$ at every depth a core was measured, and compare against what was actually observed.
+
+## The likelihood
+
+The observed carbon fraction deviates from the true value in two distinct ways:
+
+$$
+f^\mathrm{obs} = f + \gamma f + \epsilon
+$$ {#eq-obserror}
+
+$\epsilon \sim N(0, \sigma)$ is ordinary random measurement noise; $\gamma \sim N(0, \psi)$ is a *systematic* fractional bias, fixed for every sample within one survey but varying between surveys (different labs, methods, years) - this is what Even et al.'s finding above informs. `gamma` is fit jointly with $S$ and $\beta$ as a genuine parameter with prior $N(0, \psi)$, not resampled inside the likelihood.
+
+We can estimate parameters from $S$, $\beta$ and $\gamma$, predicting the carbon fraction $f_z$ at every depth a core was measured (from @eq-depthmodel–@eq-obserror) by proposing values and scoring how well that prediction matches what was actually observed. We have some ideas what the parameter values could be before we start and we use them to inform our proposals using *prior distributions*. In this way, we perform Bayesian inference. We use Stan to do the heavy lifting for us in this vignette.
+
+## Prior distributions
+
+$S$'s prior is land-use-specific, looked up from statistics pre-computed once (`data-raw/fit_priors_dSu.R`) from the depth-profile dataset of Levy et al. [-@Levy2024e]; $\beta$'s prior is pooled across all land uses.
+
+## A worked example: Easter Bush, 2011
+
+`soc_EB`'s 2011 survey - real depth-profile observations from an improved grassland site. Fitting uses the `BayesianTools` package [@Hartig2017] and the DREAM sampler [@terBraak2008]:
+
+```{r worked-example-fit}
+#| cache: true
+fit <- estimate_carbon_stock(soc_EB, t = 2011, psi = 0,
+                             n_iter = 12000,  mcmc_backend="rstan")
+print(fit)
+summary(fit)
+```
+
+```{r worked-example-posterior}
+#| fig-cap: "Posterior and prior distribution of the estimated carbon stock S, psi = 0."
+bayesplot::mcmc_dens(fit$draws)
+```
+
+```{r worked-example-depth}
+#| fig-cap: "Sampled fitted lines against the observed depth profile."
+plot_depth(fit)
+```
+
+## Sensitivity to psi
+
+$\psi$ represents the systematic measurement bias discussed above - assumed zero so far. The values swept here, 0, 0.1, 0.19 and 0.38, span zero up to (and beyond) the roughly 19% relative inter-lab variability Even et al. [-@Even2025] found:
+
+```{r psi-sweep}
+#| cache: true
+v_psi <- c(0, 0.1, 0.19, 0.38)
+l_fits <- list(`0` = fit) # reuse the psi = 0 fit above
+for (p in v_psi[-1]) {
+  l_fits[[as.character(p)]] <- estimate_carbon_stock(
+    soc_EB,
+    t = 2011,
+    psi = p,
+    n_iter = 60000
+  )
+}
+
+dt_sigma_S_psi <- data.table(psi = v_psi, sigma_S_frac = NA_real_)
+for (p in v_psi) {
+  v_S <- exp(l_fits[[as.character(p)]]$draws$log_S)
+  dt_sigma_S_psi[psi == p, sigma_S_frac := sd(v_S) / mean(v_S)]
+}
+dt_sigma_S_psi[] # `:=` inside the loop above suppresses the next auto-print
+```
+
+```{r fig-psieffect}
+#| fig-cap: "Effect of the systematic uncertainty psi on the relative uncertainty in the estimated carbon stock."
+p <- ggplot(dt_sigma_S_psi, aes(psi, sigma_S_frac))
+p <- p + geom_point() + geom_line()
+p <- p + xlab(TeX("$\\psi$", italic = TRUE)) + ylab(TeX("$\\sigma_S / S$", italic = TRUE))
+p
+```
+
+The relative uncertainty in $S$ grows substantially as $\psi$ increases from 0. Pinning down the exact shape of that growth is harder than it looks: $\sigma_S/S$ is itself a statistic estimated from a finite posterior sample, and at the largest $\psi$ swept here the posterior is wide enough (spanning a real stock difference and a large assumed bias, which the depth data alone can't tell apart - see below) that this quick sweep's own MCMC noise can rival the differences between neighbouring $\psi$ values, even at tens of thousands of iterations. Treat the figure as showing the real, substantial *scale* of the effect rather than a precisely-shaped curve.
+
+The headline point doesn't depend on that shape: a single survey's own depth data can't distinguish a real stock difference from a systematic processing bias, so whatever $\psi$ is assumed, most of that uncertainty propagates into $S$. This is exactly the motivation for the change model's `survey_id`-indexed `gamma`: two *independent* surveys' biases can partially cancel in an estimated *change*, even though neither survey can resolve its own bias alone.
+
+## References

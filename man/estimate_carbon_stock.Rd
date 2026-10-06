@@ -16,7 +16,8 @@ estimate_carbon_stock(
   thin = 1,
   start = 100,
   cache_file = NULL,
-  restart = FALSE
+  restart = FALSE,
+  mcmc_backend = "BayesianTools"
 )
 }
 \arguments{
