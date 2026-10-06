@@ -9,6 +9,7 @@ execute:
   cache: true
   warning: false
   message: false
+
 ---
 
 ```{r setup}
@@ -46,12 +47,10 @@ plot_luc(soc_EB)
 
 An equivalent model in Stan looks like this:
 
-
 ```{r runstan}
 fit_u <- estimate_carbon_stock_change(soc_EB, t1 = 2004, t2 = 2011, psi = 0,
                                       thin=1, mcmc_backend="rstan", n_iter=2000)
 ```
-
 
 Note that the Stan model will require significantly fewer samples than the equivalent model in `BayesianTools`.
 
