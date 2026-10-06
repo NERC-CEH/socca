@@ -80,7 +80,7 @@ $S$'s prior is land-use-specific, looked up from statistics pre-computed once (`
 ```{r worked-example-fit}
 #| cache: true
 fit <- estimate_carbon_stock(soc_EB, t = 2011, psi = 0,
-                             n_iter = 12000,  mcmc_backend="rstan")
+                             n_iter = 2000, n_chains=4, mcmc_backend="rstan")
 print(fit)
 summary(fit)
 ```
@@ -108,9 +108,9 @@ for (p in v_psi[-1]) {
     soc_EB,
     t = 2011,
     psi = p,
-    n_iter = 60000
-  )
+    n_iter = 2000, n_chains=4, mcmc_backend="rstan")
 }
+
 
 dt_sigma_S_psi <- data.table(psi = v_psi, sigma_S_frac = NA_real_)
 for (p in v_psi) {

@@ -28,6 +28,7 @@
 #' @param restart if `TRUE` and `cache_file` exists, extend the loaded
 #'   sampler by `n_iter` more iterations rather than just reading it as-is
 #' @return a [new_socca_fit()] object
+#' @importFrom posterior summarise_draws
 #' @export
 estimate_carbon_stock <- function(
   soc,
@@ -115,6 +116,10 @@ estimate_carbon_stock <- function(
 
     # create a draws data.frame object compatible with posterior etc
     draws <- posterior::as_draws_df(out)
+    draws[["beta"]] <- draws[["s_beta"]]
+    draws[["s_beta"]] <- NULL
+    draws[["gamma"]] <- draws[["s_gamma"]]
+    draws[["s_gamma"]] <- NULL
   } else {
     stop("Unsupported MCMC backend.")
   }
@@ -144,10 +149,9 @@ estimate_carbon_stock <- function(
   } else if (mcmc_backend == "rstan") {
     # TODO: encode prior information
     # put rhats
-    settings$rhat <- out@.MISC$summary$rhat
-    rownames(settings$rhat) <- rownames(out@.MISC$summary$msd)
+    settings$rhat <- as.data.frame(posterior::summarise_draws(draws, "rhat"))
     # drop lp__
-    #    settings$rhat <- settings$rhat[-nrow(settings$rhat)]
+    settings$rhat <- settings$rhat[settings$rhat$variable!="lp__",]
   }
 
   new_socca_fit(

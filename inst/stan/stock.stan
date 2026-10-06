@@ -30,14 +30,14 @@ parameters{
   // beta
   real<lower=beta_lower, upper=beta_upper> s_beta;
   // lab error
-  vector<lower=gamma_lower, upper=gamma_upper>[psi>0 ? 1 : 0] s_gamma;
+  real<lower=gamma_lower, upper=gamma_upper> s_gamma;
 }
 
 model{
 
   real S = exp(log_S);
 
-  real log_rho_z0 = log((S .* s_beta) ./ (exp(s_beta .* z1) - 1));
+  real log_rho_z0 = log((S * s_beta) ./ (exp(s_beta * z1) - 1));
 
   vector[N] rho = exp(log_rho_z0 + s_beta .* z);
 
