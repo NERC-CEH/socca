@@ -136,11 +136,7 @@ dSu_stan_data <- function(
 #'   to this choice
 #' @param psi assumed sd of systematic error, a fraction - the prior sd for
 #'   every `gamma_s{j}`. When `psi` is exactly 0 ("no systematic bias"), a
-#'   tiny epsilon is used instead of a literal 0, since a zero-sd normal
-#'   prior has infinite density at its mean and BayesianTools errors on it
-#'   - this keeps gamma a real (if extremely tightly constrained)
-#'   parameter, so the parameter vector's length/shape never depends on
-#'   `psi`.
+#'   psi is removed from the model by Stan to avoid errors
 #' @param cache_file (unused, kept for compatibility with [get_priors_dSu()]
 #' @return a list of prior parameters
 #' @export
