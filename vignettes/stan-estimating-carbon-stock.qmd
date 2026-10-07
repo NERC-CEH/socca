@@ -75,7 +75,7 @@ $S$'s prior is land-use-specific, looked up from statistics pre-computed once (`
 
 ## A worked example: Easter Bush, 2011
 
-`soc_EB`'s 2011 survey - real depth-profile observations from an improved grassland site. Fitting uses the `BayesianTools` package [@Hartig2017] and the DREAM sampler [@terBraak2008]:
+`soc_EB`'s 2011 survey - real depth-profile observations from an improved grassland site. Note that with Stan we require fewer iterations (but more chains) than when using `BayesianTools`:
 
 ```{r worked-example-fit}
 #| cache: true
