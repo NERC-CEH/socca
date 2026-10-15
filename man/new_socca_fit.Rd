@@ -4,13 +4,12 @@
 \alias{new_socca_fit}
 \title{Create a new \code{socca_fit} object}
 \usage{
-new_socca_fit(out, dt_mcmc, dt_change = NULL, settings, soc_ref)
+new_socca_fit(out, draws, dt_change = NULL, settings, soc_ref)
 }
 \arguments{
 \item{out}{The raw \code{BayesianTools} sampler output.}
 
-\item{dt_mcmc}{Posterior draws (not prior), one row per draw, named
-columns matching \code{settings$v_names_p}.}
+\item{draws}{Posterior draws object compatible with the \code{posterior} package}
 
 \item{dt_change}{For the change model only: one row per draw, \code{S_from},
 \code{S_to}, \code{dS}. \code{NULL} for the single-survey model.}
@@ -33,11 +32,5 @@ Internal constructor for \code{socca_fit} objects, the result of
 class for both, distinguished by \code{settings$model} - not a modified
 \code{socca} object (fitting returns a new object referencing the data it
 was fit from, the same convention \code{lm()}/\code{stan_fit}/\code{brms} use).
-}
-\details{
-Deliberately holds posterior draws rather than a fixed list of
-pre-built \code{ggplot}s: MCMC output can be large, and most fits only ever
-need a handful of diagnostic views, if any. \code{\link[=plot.socca_fit]{plot.socca_fit()}} builds
-each view on demand instead.
 }
 \keyword{internal}

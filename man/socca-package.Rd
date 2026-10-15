@@ -17,5 +17,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Peter Levy \email{plevy@ceh.ac.uk} (\href{https://orcid.org/0000-0002-8505-1901}{ORCID}) [copyright holder]
 
+Authors:
+\itemize{
+  \item Peter Levy \email{plevy@ceh.ac.uk} (\href{https://orcid.org/0000-0002-8505-1901}{ORCID}) [copyright holder]
+  \item David L Miller \email{dave.miller@bioss.ac.uk} (\href{https://orcid.org/0000-0002-9640-6755}{ORCID})
+}
+
 }
 \keyword{internal}

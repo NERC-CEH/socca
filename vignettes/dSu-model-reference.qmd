@@ -16,6 +16,7 @@ library(socca)
 library(data.table)
 library(ggplot2)
 library(latex2exp)
+library(bayesplot)
 set.seed(586)
 ```
 
@@ -170,12 +171,12 @@ fit$settings$v_unsupported_stock
 
 ```{r worked-example-trajectory}
 #| fig-cap: "Prior and posterior stock trajectories, shaded by land use, with the two reported years marked."
-plot(fit, type = "trajectory")
+plot_trajectory(fit)
 ```
 
 ```{r worked-example-change}
 #| fig-cap: "Posterior distribution of the estimated change in stock, 2004 to 2011."
-plot(fit, type = "posterior") # defaults to dS for a change-model fit
+bayesplot::mcmc_dens(fit$draws)
 ```
 
 ```{r worked-example-summary}

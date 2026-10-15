@@ -18,7 +18,8 @@ estimate_carbon_stock_change(
   thin = NULL,
   start = NULL,
   cache_file = NULL,
-  restart = FALSE
+  restart = FALSE,
+  mcmc_backend = "BayesianTools"
 )
 }
 \arguments{
@@ -47,23 +48,25 @@ from \code{use_years}'s own observations.}
 \item{prior_type}{"u-specific" (default) or "weakly-informative" - see
 \code{\link[=get_priors_dSu]{get_priors_dSu()}}}
 
-\item{n_iter, n_chains}{MCMC sampling settings, passed to
-\code{BayesianTools::runMCMC()}}
+\item{n_iter, n_chains}{MCMC sampling settings}
 
 \item{thin, start}{MCMC sampling settings, passed to
-\code{BayesianTools::runMCMC()}/\code{getSample()}. \code{NULL} (default) computes
-both from \code{n_iter}, the way \code{soccatoa_stats} previously did by hand
-before every fit (\code{thin}: DREAMzs's iteration count per sub-chain
-divided down to about 30000 total post-thinning samples; \code{start}:
-the first fifth of samples per sub-chain, as burn-in).}
+\code{BayesianTools::runMCMC()}/\code{getSample()}. \code{NULL} (default) computes both
+from \code{n_iter}, the way \code{soccatoa_stats} previously did by hand before every
+fit (\code{thin}: DREAMzs's iteration count per sub-chain divided down to about
+30000 total post-thinning samples; \code{start}: the first fifth of samples per
+sub-chain, as burn-in). (only supported with \code{mcmc_backend="BayesianTools"})}
 
-\item{cache_file}{optional path: if it already exists, read the fit
-from there instead of rerunning MCMC (extending it first if
-\code{restart = TRUE}); otherwise fit and write the result there. \code{NULL}
-(default) neither reads nor writes.}
+\item{cache_file}{optional path: if it already exists, read the fit from
+there instead of rerunning MCMC (extending it first if \code{restart = TRUE});
+otherwise fit and write the result there. \code{NULL} (default) neither reads nor
+writes. (only supported with \code{mcmc_backend="BayesianTools"})}
 
-\item{restart}{if \code{TRUE} and \code{cache_file} exists, extend the loaded
-sampler by \code{n_iter} more iterations rather than just reading it as-is}
+\item{restart}{if \code{TRUE} and \code{cache_file} exists, extend the loaded sampler
+by \code{n_iter} more iterations rather than just reading it as-is (only
+supported with \code{mcmc_backend="BayesianTools"})}
+
+\item{mcmc_backend}{\code{"BayesianTools"} (the deault) or \code{"rstan"} for Stan}
 }
 \value{
 a \code{\link[=new_socca_fit]{new_socca_fit()}} object

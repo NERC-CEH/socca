@@ -10,3 +10,4 @@
 ^vignettes/.*_files$
 ^vignettes/.*\.html$
 ^vignettes/\.quarto$
+^CLAUDE.md$

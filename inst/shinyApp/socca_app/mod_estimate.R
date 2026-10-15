@@ -362,19 +362,37 @@ mod_estimate_server <- function(id, rv_shared) {
       )
     })
 
-    output$plot_trace <- renderPlot(plot(rv$fit, type = "trace"))
+    # build the posterior plots
+    output$plot_trace <- renderPlot(bayesplot::mcmc_trace(rv$fit$draws))
     output$plot_posterior <- renderPlot({
+      is_change <- identical(rv$fit$settings$model, "dSu")
       req(input$posterior_param)
-      plot(rv$fit, type = "posterior", param = input$posterior_param)
+      draws <- rv$fit$draws
+
+      if (!is_change & ("S" %in% input$posterior_param)) {
+        draws$S <- exp(draws$log_S)
+      } else if (
+        is_change & any(c("dS", "S_to", "S_from") %in% input$posterior_param)
+      ) {
+        draws <- posterior::as_draws(rv$fit$dt_change)
+        #      } else{
+        #        draws <- posterior::subset_draws(draws, variable = input$posterior_param)
+      }
+      bayesplot::mcmc_dens(posterior::subset_draws(
+        draws,
+        variable = input$posterior_param
+      ))
     })
-    output$plot_trajectory <- renderPlot(plot(rv$fit, type = "trajectory"))
+
+    output$plot_trajectory <- renderPlot(plot_trajectory(rv$fit))
+
     output$plot_depth <- renderPlot({
       is_change <- identical(rv$fit$settings$model, "dSu")
       if (is_change) {
         req(input$depth_t)
-        plot(rv$fit, type = "depth", param = input$depth_t)
+        plot_depth(rv$fit, year = input$depth_t)
       } else {
-        plot(rv$fit, type = "depth")
+        plot_depth(rv$fit)
       }
     })
 
@@ -384,7 +402,7 @@ mod_estimate_server <- function(id, rv_shared) {
       content = function(file) {
         grDevices::png(file, width = 800, height = 600)
         on.exit(grDevices::dev.off())
-        plot(rv$fit, type = "trace")
+        bayesplot::mcmc_trace(rv$fit$draws)
       }
     )
     output$download_posterior_png <- downloadHandler(
@@ -392,10 +410,8 @@ mod_estimate_server <- function(id, rv_shared) {
       content = function(file) {
         ggplot2::ggsave(
           file,
-          plot = plot(
-            rv$fit,
-            type = "posterior",
-            param = input$posterior_param
+          plot = bayesplot::mcmc_dens(
+            posterior::subset_draws(rv$fit$draws, var = input$posterior_param)
           ),
           width = 8,
           height = 6
@@ -407,7 +423,7 @@ mod_estimate_server <- function(id, rv_shared) {
       content = function(file) {
         ggplot2::ggsave(
           file,
-          plot = plot(rv$fit, type = "trajectory"),
+          plot = plot_trajectory(rv$fit),
           width = 8,
           height = 6
         )
@@ -419,9 +435,9 @@ mod_estimate_server <- function(id, rv_shared) {
         is_change <- identical(rv$fit$settings$model, "dSu")
         if (is_change) {
           req(input$depth_t)
-          p <- plot(rv$fit, type = "depth", param = input$depth_t)
+          p <- plot_depth(rv$fit, year = input$depth_t)
         } else {
-          p <- plot(rv$fit, type = "depth")
+          p <- plot_depth(rv$fit)
         }
         ggplot2::ggsave(file, plot = p, width = 8, height = 6)
       }

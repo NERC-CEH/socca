@@ -1,0 +1,117 @@
+---
+title: "Estimating change in soil organic carbon stock (stan's version)"
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Estimating change in soil organic carbon stock (stan backend)}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  cache: true
+  warning: false
+  message: false
+
+---
+
+```{r setup}
+library(socca)
+library(data.table)
+library(ggplot2)
+library(latex2exp)
+set.seed(586)
+```
+
+## Purpose of this page
+
+This page extends the single-survey model (see `vignette("estimating-carbon-stock")`) to estimate *change* in soil carbon stock between two or more surveys, using the land-use-change-aware "dSu" model. For the model's mechanics, parameter naming, and a first worked example, see `vignette("dSu-model-reference")`; here, we focus on an applied question those mechanics raise directly: how much does the reported change actually depend on the choice of prior?
+
+## Why prior choice matters here
+
+Soil carbon stock moves toward a land-use-specific equilibrium $S_u^{eq}$ after a change in land use, following the model of land-use change used in the UK greenhouse-gas inventory [@Levy2018]:
+
+$$
+S_t = S_{u}^\mathrm{eq} - (S_{u}^\mathrm{eq} - S_{t1}) \exp(-k \Delta t)
+$$ {#eq-S-with-t}
+
+Unlike the single-survey model, this needs a *land-use-specific* stock prior for every category present in a site's history, since different land uses have genuinely different equilibrium stocks. But real land-use histories often don't survey every category while it's actually in effect - a land use present only in a site's very first segment, for instance, never gets to directly inform its own equilibrium (see `vignette("dSu-model-reference")`'s worked example). For a parameter like that, the prior *is* effectively the estimate, so it's worth checking directly how much that choice actually matters.
+
+## The example site
+
+`soc_EB`'s real depth-profile observations, with a synthetic land-use history overlaid (grass until 2010, then cropland) to give the model a real transition to demonstrate on - see `plot_luc()`:
+
+```{r fig-luc}
+#| fig-cap: "soc_EB's land-use history, survey years marked."
+plot_luc(soc_EB)
+```
+
+## Fitting with the default, land-use-specific prior
+
+An equivalent model in Stan looks like this:
+
+```{r runstan}
+fit_u <- estimate_carbon_stock_change(soc_EB, t1 = 2004, t2 = 2011, psi = 0,
+                                      thin=1, mcmc_backend="rstan", n_iter=2000)
+```
+
+Note that the Stan model will require significantly fewer samples than the equivalent model in `BayesianTools`.
+
+Checking that model we get good trace plots:
+
+```{r check}
+library(bayesplot)
+
+bayesplot::mcmc_trace(fit_u$draws)
+```
+
+# Comparison to `BayesianTools` model
+
+From a run of the model using the same setup:
+
+    > summary(fit_u)
+    Summary of <socca_fit> object - Easter Bush 
+    ---------------------------------
+    S at year 2004 :
+       Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+      12.44   12.60   12.62   12.63   12.66   12.78 
+
+    S at year 2011 :
+       Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+      12.15   12.26   12.29   12.29   12.32   12.44 
+
+    dS ( 2004 -> 2011 ):
+       Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    -0.3965 -0.3509 -0.3381 -0.3375 -0.3237 -0.2579 
+
+
+We can calculate this using the existing code in `socca` and some data futzing:
+
+```{r}
+# I don't understand data.table, sorry
+library(dplyr)
+library(tidyr)
+library(posterior)
+
+# small amount of fiddling here to allow dimension dropping
+v_log_S_t1 <- extract_variable(fit_u$draws, "log_S_t1")
+m_logS_eq_u <- extract_variable_array(fit_u$draws, "v_logS_eq_u",
+                                      with_chains=FALSE)
+v_k <- extract_variable(fit_u$draws, "k")
+
+# run get_S_tu_draws as we would with BayesianTools output
+Stu <- socca:::get_S_tu_draws(soc_EB$dt_landuse, v_log_S_t1, m_logS_eq_u, v_k)
+
+# this can be generalized of course
+Stu <- Stu %>%
+  as.data.frame() %>%
+  filter(year %in% c(2004, 2011)) %>%
+  pivot_wider(names_from=year, values_from=S, names_prefix="t") %>%
+  mutate(dS = t2011-t2004)
+
+summary(Stu$t2004)
+summary(Stu$t2011)
+summary(Stu$dS)
+```
+
+Which pretty much match the above :)
+
+
+## References

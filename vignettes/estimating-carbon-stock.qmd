@@ -16,6 +16,7 @@ library(socca)
 library(data.table)
 library(ggplot2)
 library(latex2exp)
+library(bayesplot)
 set.seed(586)
 ```
 
@@ -110,12 +111,12 @@ summary(fit)
 
 ```{r worked-example-posterior}
 #| fig-cap: "Posterior and prior distribution of the estimated carbon stock S, psi = 0."
-plot(fit, type = "posterior")
+bayesplot::mcmc_dens(fit$draws)
 ```
 
 ```{r worked-example-depth}
 #| fig-cap: "Sampled fitted lines against the observed depth profile."
-plot(fit, type = "depth")
+plot_depth(fit)
 ```
 
 ## Sensitivity to psi
@@ -137,7 +138,7 @@ for (p in v_psi[-1]) {
 
 dt_sigma_S_psi <- data.table(psi = v_psi, sigma_S_frac = NA_real_)
 for (p in v_psi) {
-  v_S <- exp(l_fits[[as.character(p)]]$dt_mcmc$log_S)
+  v_S <- exp(l_fits[[as.character(p)]]$draws$log_S)
   dt_sigma_S_psi[psi == p, sigma_S_frac := sd(v_S) / mean(v_S)]
 }
 dt_sigma_S_psi[] # `:=` inside the loop above suppresses the next auto-print

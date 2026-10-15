@@ -2,9 +2,14 @@ Package: socca
 Title: Soil Organic Carbon Change Analysis
 Version: 0.6.4
 Authors@R:
+    c(
     person("Peter", "Levy", email = "plevy@ceh.ac.uk",
            role = c("aut", "cre", "cph"),
-           comment = c(ORCID = "https://orcid.org/0000-0002-8505-1901"))
+           comment = c(ORCID = "https://orcid.org/0000-0002-8505-1901")),
+    person("David L", "Miller", email = "dave.miller@bioss.ac.uk",
+           role = c("aut"),
+           comment = c(ORCID = "https://orcid.org/0000-0002-9640-6755"))
+    )
 Description: Defines a data structure for soil organic carbon
     stock observations and metadata, and functions for estimating carbon
     stock and stock change under land-use change using a Bayesian
@@ -12,14 +17,19 @@ Description: Defines a data structure for soil organic carbon
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
 Imports:
     BayesianTools,
     data.table,
     ggplot2,
-    latex2exp
+    latex2exp,
+    methods,
+    posterior,
+    Rcpp (>= 0.12.0),
+    RcppParallel (>= 5.0.1),
+    rstan (>= 2.18.1),
+    rstantools (>= 2.7.1)
 Suggests:
     covr,
     knitr,
@@ -29,9 +39,20 @@ Suggests:
     shinydashboard,
     shinyjs,
     testthat (>= 3.0.0),
-    units
+    units,
+    bayesplot
 Config/testthat/edition: 3
 Config/Needs/website: pkgdown
 URL: https://nerc-ceh.github.io/socca/
 LazyData: true
 VignetteBuilder: quarto
+Config/roxygen2/version: 8.1.0
+Biarch: true
+LinkingTo: 
+    BH (>= 1.66.0),
+    Rcpp (>= 0.12.0),
+    RcppEigen (>= 0.3.3.3.0),
+    RcppParallel (>= 5.0.1),
+    rstan (>= 2.18.1),
+    StanHeaders (>= 2.18.0)
+SystemRequirements: GNU make

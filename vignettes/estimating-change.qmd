@@ -16,6 +16,7 @@ library(socca)
 library(data.table)
 library(ggplot2)
 library(latex2exp)
+library(bayesplot)
 set.seed(586)
 ```
 
@@ -89,8 +90,8 @@ fit_weak <- estimate_carbon_stock_change(
 #| fig-cap:
 #|   - "log_S_eq_u1's posterior under the default, land-use-specific prior."
 #|   - "The same parameter under the weakly-informative prior - visibly different, since nothing in the data pulls it either way."
-plot(fit_u, type = "posterior", param = "S_eq_u1")
-plot(fit_weak, type = "posterior", param = "S_eq_u1")
+bayesplot::mcmc_dens(posterior::subset_draws(fit_u$draws, variable="log_S_eq_u1"))
+bayesplot::mcmc_dens(posterior::subset_draws(fit_weak$draws, variable="log_S_eq_u1"))
 ```
 
 ```{r tbl-prior-sensitivity}

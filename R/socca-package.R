@@ -1,5 +1,11 @@
 #' @keywords internal
 #' @importFrom data.table := .BY .EACHI .GRP .I .N .NGRP .SD
+#' @import Rcpp
+#' @import methods
+#' @importFrom rstan sampling
+#' @importFrom rstantools rstan_config
+#' @importFrom RcppParallel RcppParallelLibs
+#' @useDynLib socca, .registration = TRUE
 "_PACKAGE"
 
 # Bare column/aesthetic names used in data.table [i, j]/:= and ggplot2 NSE,

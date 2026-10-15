@@ -29,20 +29,21 @@
 #'   from `use_years`'s own observations.
 #' @param prior_type "u-specific" (default) or "weakly-informative" - see
 #'   [get_priors_dSu()]
-#' @param n_iter,n_chains MCMC sampling settings, passed to
-#'   `BayesianTools::runMCMC()`
+#' @param n_iter,n_chains MCMC sampling settings
 #' @param thin,start MCMC sampling settings, passed to
-#'   `BayesianTools::runMCMC()`/`getSample()`. `NULL` (default) computes
-#'   both from `n_iter`, the way `soccatoa_stats` previously did by hand
-#'   before every fit (`thin`: DREAMzs's iteration count per sub-chain
-#'   divided down to about 30000 total post-thinning samples; `start`:
-#'   the first fifth of samples per sub-chain, as burn-in).
-#' @param cache_file optional path: if it already exists, read the fit
-#'   from there instead of rerunning MCMC (extending it first if
-#'   `restart = TRUE`); otherwise fit and write the result there. `NULL`
-#'   (default) neither reads nor writes.
-#' @param restart if `TRUE` and `cache_file` exists, extend the loaded
-#'   sampler by `n_iter` more iterations rather than just reading it as-is
+#' `BayesianTools::runMCMC()`/`getSample()`. `NULL` (default) computes both
+#' from `n_iter`, the way `soccatoa_stats` previously did by hand before every
+#' fit (`thin`: DREAMzs's iteration count per sub-chain divided down to about
+#' 30000 total post-thinning samples; `start`: the first fifth of samples per
+#' sub-chain, as burn-in). (only supported with `mcmc_backend="BayesianTools"`)
+#' @param cache_file optional path: if it already exists, read the fit from
+#' there instead of rerunning MCMC (extending it first if `restart = TRUE`);
+#' otherwise fit and write the result there. `NULL` (default) neither reads nor
+#' writes. (only supported with `mcmc_backend="BayesianTools"`)
+#' @param restart if `TRUE` and `cache_file` exists, extend the loaded sampler
+#' by `n_iter` more iterations rather than just reading it as-is (only
+#' supported with `mcmc_backend="BayesianTools"`)
+#' @param mcmc_backend `"BayesianTools"` (the deault) or `"rstan"` for Stan
 #' @return a [new_socca_fit()] object
 #' @export
 estimate_carbon_stock_change <- function(
@@ -59,7 +60,8 @@ estimate_carbon_stock_change <- function(
   thin = NULL,
   start = NULL,
   cache_file = NULL,
-  restart = FALSE
+  restart = FALSE,
+  mcmc_backend = "BayesianTools"
 ) {
   prior_type <- match.arg(prior_type)
   if (is.null(soc$dt_landuse)) {
@@ -130,15 +132,10 @@ estimate_carbon_stock_change <- function(
     sigma <- mean(dt$f_obs, na.rm = TRUE) * 0.1
   }
 
-  if (is.null(thin)) {
-    thin <- round(max(1, n_iter / 30000))
-  }
-  if (is.null(start)) {
-    n_subchain <- 3 # DREAMzs's own internal sub-chain default
-    n_samples_subchain <- ceiling(ceiling(n_iter / n_subchain) / thin + 1)
-    start <- floor(n_samples_subchain / 5)
-  }
+  v_names_p <- get_v_names_p_dSu(n_u, v_year, v_survey_id)
+  v_names_eq_u <- v_names_p[2:(n_u + 1)]
 
+  # find unsupported years
   v_unsupported_stock <- get_unsupported_stock_dSu(soc$dt_landuse, v_year, n_u)
   if (length(v_unsupported_stock) > 0) {
     message(
@@ -149,45 +146,93 @@ estimate_carbon_stock_change <- function(
     )
   }
 
-  this_prior <- get_priors_dSu(
-    v_u = v_u,
-    n_year = n_year,
-    n_survey = n_survey,
-    psi = psi,
-    prior_type = prior_type
-  )
-  v_names_p <- get_v_names_p_dSu(n_u, v_year, v_survey_id)
-  v_names_eq_u <- v_names_p[2:(n_u + 1)]
+  # run the model using BayesianTools
+  if (mcmc_backend == "BayesianTools") {
+    if (is.null(thin)) {
+      thin <- round(max(1, n_iter / 30000))
+    }
+    if (is.null(start)) {
+      n_subchain <- 3 # DREAMzs's own internal sub-chain default
+      n_samples_subchain <- ceiling(ceiling(n_iter / n_subchain) / thin + 1)
+      start <- floor(n_samples_subchain / 5)
+    }
 
-  out <- run_or_cache_mcmc(
-    loglik_fn = make_loglik_dSu(
-      dt,
-      soc$dt_landuse,
+    this_prior <- get_priors_dSu(
+      v_u = v_u,
+      n_year = n_year,
+      n_survey = n_survey,
+      psi = psi,
+      prior_type = prior_type
+    )
+
+    out <- run_or_cache_mcmc(
+      loglik_fn = make_loglik_dSu(
+        dt,
+        soc$dt_landuse,
+        z1 = z1,
+        sigma = sigma,
+        v_names_p = v_names_p,
+        v_year = v_year,
+        v_survey_id = v_survey_id
+      ),
+      prior = this_prior,
+      n_iter = n_iter,
+      n_chains = n_chains,
+      thin = thin,
+      cache_file = cache_file,
+      restart = restart
+    )
+
+    m <- BayesianTools::getSample(out, start = start, thin = thin)
+
+    # create a draws data.frame object compatible with posterior etc
+    colnames(m) <- v_names_p
+    draws <- posterior::as_draws_df(m)
+
+    # extract logS_eq_u (matrix with n rows where n is the number of
+    # logS_u values)
+    m_logS_eq_u <- posterior::subset_draws(draws, variable = v_names_eq_u)
+  } else if (mcmc_backend == "rstan") {
+    priors <- get_priors_dSu_stan(
+      v_u = v_u,
+      n_year = n_year,
+      n_survey = n_survey,
+      psi = psi,
+      prior_type = prior_type
+    )
+
+    out <- stan_dSu(
+      n_chains,
+      n_iter,
+      thin,
+      dt = dt,
+      dt_landuse = soc$dt_landuse,
       z1 = z1,
       sigma = sigma,
-      v_names_p = v_names_p,
       v_year = v_year,
-      v_survey_id = v_survey_id
-    ),
-    prior = this_prior,
-    n_iter = n_iter,
-    n_chains = n_chains,
-    thin = thin,
-    cache_file = cache_file,
-    restart = restart
-  )
+      v_survey_id = v_survey_id,
+      v_all_survey = v_all_survey,
+      priors = priors
+    )
 
-  m <- BayesianTools::getSample(out, start = start, thin = thin)
-  dt_mcmc <- data.table::as.data.table(m)
-  data.table::setnames(dt_mcmc, names(dt_mcmc), v_names_p)
-  dt_mcmc[, draw := .I]
+    # create a draws data.frame object compatible with posterior etc
+    draws <- posterior::as_draws_df(out)
 
-  m_logS_eq_u <- as.matrix(dt_mcmc[, v_names_eq_u, with = FALSE])
+    # extract logS_eq_u (matrix with n rows where n is the number of
+    # logS_u values)
+    m_logS_eq_u <- posterior::subset_draws(draws, variable = "v_logS_eq_u")
+    colnames(m_logS_eq_u)[1:length(v_names_eq_u)] <- v_names_eq_u
+  } else {
+    stop("Unsupported MCMC backend.")
+  }
+
+  m_logS_eq_u <- as.matrix(posterior::as_draws_matrix(m_logS_eq_u))
+
   dt_traj <- get_S_tu_draws(
     soc$dt_landuse,
-    dt_mcmc$log_S_t1,
+    draws$log_S_t1,
     m_logS_eq_u,
-    dt_mcmc$k
+    draws$k
   )
   data.table::setkey(dt_traj, year)
 
@@ -215,13 +260,27 @@ estimate_carbon_stock_change <- function(
     thin = thin,
     start = start,
     v_names_p = v_names_p,
-    prior = this_prior,
-    rhat = BayesianTools::gelmanDiagnostics(out, plot = FALSE, start = start),
     v_unsupported_stock = v_unsupported_stock
   )
+
+  if (mcmc_backend == "BayesianTools") {
+    settings$prior <- this_prior
+    settings$rhat <- BayesianTools::gelmanDiagnostics(
+      out,
+      plot = FALSE,
+      start = start
+    )
+  } else if (mcmc_backend == "rstan") {
+    # TODO: encode prior information
+    # put rhats
+    settings$rhat <- as.data.frame(posterior::summarise_draws(draws, "rhat"))
+    # drop lp__
+    settings$rhat <- settings$rhat[settings$rhat$variable != "lp__", ]
+  }
+
   new_socca_fit(
     out = out,
-    dt_mcmc = dt_mcmc,
+    draws = draws,
     dt_change = dt_change,
     settings = settings,
     soc_ref = soc

@@ -123,7 +123,7 @@ get_S_tu_draws <- function(dt_landuse, v_log_S_t1, m_logS_eq_u, v_k) {
   for (s in unique(v_seg)) {
     idx <- which(v_seg == s)
     u_s <- v_i_u[idx[1]]
-    S_eq_s <- exp(m_logS_eq_u[, u_s]) # length n_draws
+    S_eq_s <- exp(m_logS_eq_u[, u_s, drop = TRUE]) # length n_draws
     len_s <- length(idx)
 
     if (is.null(S_prev_end)) {
