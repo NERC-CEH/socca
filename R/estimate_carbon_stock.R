@@ -78,11 +78,15 @@ estimate_carbon_stock <- function(
   v_names_p <- c("log_S", "beta", "gamma")
 
   if (mcmc_backend == "BayesianTools") {
-
     this_prior <- get_priors(u = v_u, psi = psi, prior_type = prior_type)
 
     out <- run_or_cache_mcmc(
-      loglik_fn = make_loglik(dt, z1 = z1, sigma = sigma, v_names_p = v_names_p),
+      loglik_fn = make_loglik(
+        dt,
+        z1 = z1,
+        sigma = sigma,
+        v_names_p = v_names_p
+      ),
       prior = this_prior,
       n_iter = n_iter,
       n_chains = n_chains,
@@ -95,9 +99,7 @@ estimate_carbon_stock <- function(
 
     colnames(m) <- v_names_p
     draws <- posterior::as_draws_df(m)
-
   } else if (mcmc_backend == "rstan") {
-
     priors <- get_priors_stan(
       u = v_u,
       psi = psi,
@@ -151,7 +153,7 @@ estimate_carbon_stock <- function(
     # put rhats
     settings$rhat <- as.data.frame(posterior::summarise_draws(draws, "rhat"))
     # drop lp__
-    settings$rhat <- settings$rhat[settings$rhat$variable!="lp__",]
+    settings$rhat <- settings$rhat[settings$rhat$variable != "lp__", ]
   }
 
   new_socca_fit(
@@ -160,7 +162,6 @@ estimate_carbon_stock <- function(
     settings = settings,
     soc_ref = soc
   )
-
 }
 
 #' Estimate carbon stock at the first survey

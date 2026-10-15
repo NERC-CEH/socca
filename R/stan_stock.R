@@ -95,7 +95,8 @@ get_priors_stan <- function(
   psi,
   dt_prior_stats = dt_prior_stats_dSu,
   prior_type = c("u-specific", "weakly-informative"),
-  cache_file = NULL) {
+  cache_file = NULL
+) {
   # container
   pdat <- list()
 

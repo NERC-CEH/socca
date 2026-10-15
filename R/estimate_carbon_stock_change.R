@@ -275,8 +275,7 @@ estimate_carbon_stock_change <- function(
     # put rhats
     settings$rhat <- as.data.frame(posterior::summarise_draws(draws, "rhat"))
     # drop lp__
-    settings$rhat <- settings$rhat[settings$rhat$variable!="lp__",]
-
+    settings$rhat <- settings$rhat[settings$rhat$variable != "lp__", ]
   }
 
   new_socca_fit(
