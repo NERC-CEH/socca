@@ -10,44 +10,74 @@ execute:
   message: false
 ---
 
-## Purpose of this page
+# Purpose of this page
 
-A single reference for the symbols, terms, and units used across socca's vignettes and documentation - not a tutorial, just something to check a term against or link back to from elsewhere.
+A single reference for the symbols, terms, and units used across `socca`'s vignettes and documentation.
 
-## Why one fixed set of units
+# Units
 
-Every quantity `socca` stores or computes uses one consistent set of units throughout - kilograms, metres, and plain fractions - rather than mixing the various units field and lab data commonly arrive in (cm, g/cm³, %, Mg/ha, and so on). Converting into this canonical set happens once, at the point data enters the package (`vignette("building-a-socca-object")`'s units step, or the equivalent step in `vignette("using-the-shiny-app")`'s wizard) - everything downstream can then assume the same units apply everywhere, with no unit-tracking needed in the model itself.
+Every quantity in `socca` uses one consistent set of units throughout (rather than mixing the various units field and lab data commonly arrive in). Converting to these canonical units happens once at the point data enters the package^[`vignette("building-a-socca-object")`'s units step, or the equivalent step in `vignette("using-the-shiny-app")`'s wizard].
 
-## Data and measurement terms
+# Data and measurement terms
 
 | Math | Code | Meaning | Unit |
 |----|----|----|----|
-| — | `site_id`, `core_id` | Site / core identifier | text |
+| — | `site_id` | Site identifier | text |
+| — | `core_id` | Core identifier | text |
 | $u$ | `u` | Canonical land-use category | one of `woods`/`crops`/`grass`/`rough` |
-| $t$, year | `year` | Calendar year a core was sampled | year |
-| — | `survey_id` | One sampling occasion (usually one per `year`, but not always) | text |
-| $z$ | `z` | Depth of a measured interval's *midpoint* - not its upper or lower edge, which raw data sometimes records instead | m |
+| $t$ | `year` | Year the core was sampled | year |
+| — | `survey_id` | A sampling occasion (usually once per `year`) | text |
+| $z$ | `z` | Depth of a measured interval's *midpoint* | m |
 | $d$ | `d` | Thickness of a measured interval | m |
-| $z_1$ | `z1` | Reporting depth - how deep a stock estimate is integrated to | m |
-| $\rho_\mathrm{fe}$ | `rho_fe` | Bulk density of the fine-earth fraction | kg/m³ |
-| $f$ | `f_obs` | Carbon fraction of the fine earth | fraction (0-1) |
+| $z_1$ | `z1` | Maximum depth of the core | m |
+| $\rho_\mathrm{fe}$ | `rho_fe` | Bulk density of the fine-earth | kg/m³ |
+| $f$ | `f_obs` | Carbon fraction of the fine earth | fraction |
 | $\rho$ | `rho_c` | Carbon density, $f \times \rho_\mathrm{fe}$ | kg C/m³ |
 | $S$ | `S` | Areal carbon stock, integrated to depth $z_1$ | kg C/m² |
 
-## Model parameters
+Note that each core is split into intervals, which are often of different thicknesses ($d$).
+
+# Model parameters
 
 | Math | Code | Meaning | Unit |
 |----|----|----|----|
-| $\beta$ | `beta` | Rate carbon density declines with depth (log-linear slope) | 1/m |
-| $\gamma$ | `gamma` | Systematic fractional measurement bias, one value per survey | fraction (dimensionless) |
-| $\psi$ | `psi` | Assumed sd of $\gamma$ across surveys - how much bias to expect, before fitting | fraction (dimensionless) |
-| $\sigma$ | `sigma` | Assumed sd of random measurement noise on $f$ | fraction (dimensionless) |
+| $\beta$ | `beta` | Rate of carbon density change with depth | 1/m |
+| $\gamma$ | `gamma` | Systematic fractional measurement bias (changes per survey) | fraction |
+| $\psi$ | `psi` | Uncertainty in $\gamma$ across surveys | fraction |
+| $\sigma$ | `sigma` | Uncertainty of random measurement noise on $f$ | fraction |
 | $S_\mathrm{eq}$ | `log_S_eq_u{j}` | A land use's long-term equilibrium stock (see `vignette("luc-soil-carbon-model")`) | kg C/m² |
 | $S_{t_1}$ | `log_S_t1` | Stock at the very first year of a land-use record | kg C/m² |
 | $k$ | `k` | Rate constant for approach to equilibrium | 1/year |
 
-Stock parameters are named `log_S...` because they're fit in log space (which keeps stock positive without needing a hard boundary) - the quantity with the physical units above is the stock itself, $S = e^{\log S}$, not the log-transformed parameter.
+## Notes:
 
-## References to the fuller detail
+- We assume $\psi$ and $\sigma$ in our modelling.
+- Stock parameters are named `log_S...` because they're fitted on the log scale The stock itself, $S = e^{\log S}$ has the physical units listed above, not the log-transformed parameter.
+## Notation and naming conventions
 
-For the science behind the land-use-change model these last three rows belong to, see `vignette("luc-soil-carbon-model")`; for the full parameter-naming conventions (including how `beta`/`gamma` get indexed by year/survey when several are fitted jointly) and a code-level worked example, see `vignette("dSu-model-reference")`.
+## More information on model parameters
+
+| Math | Code | Meaning |
+|----|----|----|
+| $u$ | `u` (column in `dt_core`/`dt_landuse`) | Canonical land-use category (`woods`/`crops`/`grass`/`rough`) |
+|  | `i_u` (column in `dt_landuse`) | Chronological first-appearance index at this site, $1, \dots, n_u$. $i_u=1$ is whichever land use came first *at this site*, not an alphabetical or fixed ordering. Indexes the equilibrium-stock parameters (`log_S_eq_u{i_u}`); a distinct concept from `u` itself. |
+| "segment" | via `get_u_segments()` / `rleid(i_u)` | A maximal contiguous run of years under the same `i_u`. A category that recurs later in the record (rare, but supported) produces two or more separate segments sharing the same `i_u`. |
+|  | `year` (column in `dt_core`/`dt_landuse`) | The real calendar year. Indexes `S`/`beta` — shared across any surveys that happen to fall in the same year. |
+|  | `survey_id` (column in `dt_core`) | A single sampling occasion, distinct from `year` — a site can have more than one survey in the same year (e.g. comparing two sampling or lab methods). Indexes `gamma`. Defaults to `as.character(year)` when not supplied, so a site with one survey per year needs no extra setup. |
+| $S_{t_1}$ | `log_S_t1` (parameter) | Stock at the very first chronological year of `dt_landuse`. A **free parameter**, decoupled from any land use's equilibrium — informed by a prior related to the initial land use's typical equilibrium, but not forced equal to it. |
+| $S_u^{eq}$ | `log_S_eq_u{j}` (parameter) | The genuine, reusable equilibrium stock for land-use category `i_u = j`. Used as the value *every* segment of that category moves toward over time, including a later recurrence of the same category. |
+| $k$ | `k` (parameter) | Rate constant governing how quickly stock approaches equilibrium. A single value shared across all categories and segments. |
+| $\beta_\mathrm{year}$ | `beta_t{year}` (parameter) | Depth-decay slope for a given year: $\log$ carbon density declines linearly with depth at this rate. Shared across any surveys sharing that year. |
+| $\gamma_\mathrm{survey}$ | `gamma_s{survey_id}` (parameter) | Systematic (not random) fractional measurement bias for one survey: predicted carbon fraction is scaled by $(1+\gamma)$. A genuine, inferred parameter with prior $N(0, \psi)$, independent per `survey_id` — two surveys sharing a year can have different biases, which is the point: independent biases can partially cancel in the inferred change. |
+| $n_u$, $n_\mathrm{year}$, $n_\mathrm{survey}$ | `n_u`, `n_year`, `n_survey` | Three independent counts. $n_u$: distinct land-use categories (a recurring category is still counted once). $n_\mathrm{year}$: distinct years being fitted (`beta` dimension). $n_\mathrm{survey}$: distinct `survey_id`s (`gamma` dimension) — may exceed $n_\mathrm{year}$ if any year has more than one survey. |
+
+A full parameter vector therefore has $n_u + 1$ "stock" parameters, $n_\mathrm{year}$ beta parameters, $n_\mathrm{survey}$ gamma parameters, and $k$. Parameter names use the actual year/`survey_id` label (sanitised with `make.names()`), not a positional index, since `gamma` can genuinely outnumber `beta`. This is built by the (internal) `get_v_names_p_dSu()`, shown here directly to demonstrate the naming convention on a case where a year has two surveys:
+
+```{r names-demo}
+socca:::get_v_names_p_dSu(
+  n_u = 2,
+  v_year = c(2004, 2011),
+  v_survey_id = c("2004", "2011a", "2011b")
+)
+```
+
